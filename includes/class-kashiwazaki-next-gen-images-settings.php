@@ -51,8 +51,8 @@ final class Kashiwazaki_Next_Gen_Images_Settings {
 			'avif_quality'        => 60,
 			'png_lossless'        => 1,
 			'only_if_smaller'     => 1,
-			'engine_preference'   => 'auto', // auto|gd|imagick|cavif。
-			'cavif_path'          => '', // cavif（外部の AVIF 変換プログラム）の場所。空なら使わない。
+			'engine_preference'   => 'auto', // auto|gd|imagick|ctkimg。
+			'ctkimg_path'          => '', // ctkimg（外部の WebP・AVIF 変換プログラム）の場所。空なら使わない。
 			'max_megapixels'      => 30,
 			'auto_convert'        => 1,
 			'convert_timing'      => 'immediate', // immediate|background。
@@ -79,6 +79,10 @@ final class Kashiwazaki_Next_Gen_Images_Settings {
 			if ( ! is_array( $saved ) ) {
 				$saved = array();
 			}
+			if ( isset( $saved['engine_preference'] ) && 'cavif' === $saved['engine_preference'] ) {
+				$saved['engine_preference'] = 'auto';
+			}
+			unset( $saved['cavif_path'] );
 			self::$cache = array_merge( self::defaults(), $saved );
 		}
 		if ( null === $key ) {
@@ -168,14 +172,14 @@ final class Kashiwazaki_Next_Gen_Images_Settings {
 		$out['avif_quality'] = self::clamp_int( isset( $input['avif_quality'] ) ? $input['avif_quality'] : null, 1, 100, $defaults['avif_quality'] );
 		$out['max_megapixels'] = self::clamp_int( isset( $input['max_megapixels'] ) ? $input['max_megapixels'] : null, 1, 200, $defaults['max_megapixels'] );
 
-		$out['engine_preference'] = self::pick( isset( $input['engine_preference'] ) ? $input['engine_preference'] : '', array( 'auto', 'gd', 'imagick', 'cavif' ), $defaults['engine_preference'] );
+		$out['engine_preference'] = self::pick( isset( $input['engine_preference'] ) ? $input['engine_preference'] : '', array( 'auto', 'gd', 'imagick', 'ctkimg' ), $defaults['engine_preference'] );
 
-		// cavif（外部の AVIF 変換プログラム）の場所。空欄なら使わない。
-		// 変えられるのは、プラグインをインストールできる人だけ（can_set_cavif_path）。
+		// ctkimg（外部の WebP・AVIF 変換プログラム）の場所。空欄なら使わない。
+		// 変えられるのは、プラグインをインストールできる人だけ（can_set_ctkimg_path）。
 		// 欄が送られてこないとき（wp-config.php で指定していて入力できないとき）・変える権限が無いときは、保存済みの値を保つ。
-		$saved_path        = self::get( 'cavif_path' );
+		$saved_path        = self::get( 'ctkimg_path' );
 		$saved_path        = is_string( $saved_path ) ? $saved_path : '';
-		$out['cavif_path'] = ( isset( $input['cavif_path'] ) && self::can_set_cavif_path() ) ? self::sanitize_path( $input['cavif_path'], $saved_path ) : $saved_path;
+		$out['ctkimg_path'] = ( isset( $input['ctkimg_path'] ) && self::can_set_ctkimg_path() ) ? self::sanitize_path( $input['ctkimg_path'], $saved_path ) : $saved_path;
 
 		$out['convert_timing']    = self::pick( isset( $input['convert_timing'] ) ? $input['convert_timing'] : '', array( 'immediate', 'background' ), $defaults['convert_timing'] );
 		$out['delivery_scope']    = self::pick( isset( $input['delivery_scope'] ) ? $input['delivery_scope'] : '', array( 'content', 'page' ), $defaults['delivery_scope'] );
@@ -220,7 +224,7 @@ final class Kashiwazaki_Next_Gen_Images_Settings {
 	}
 
 	/**
-	 * いまの利用者が、設定画面で cavif（外部の AVIF 変換プログラム）の場所を変えられるか。
+	 * いまの利用者が、設定画面で ctkimg（外部の WebP・AVIF 変換プログラム）の場所を変えられるか。
 	 *
 	 * 変えられるのは、プラグインをインストールできる人だけ。プラグインをインストールできる人は、
 	 * もともとサーバーでプログラムを動かせるので、この欄で新しくできることは増えない。
@@ -229,7 +233,7 @@ final class Kashiwazaki_Next_Gen_Images_Settings {
 	 *
 	 * @return bool
 	 */
-	public static function can_set_cavif_path() {
+	public static function can_set_ctkimg_path() {
 		return current_user_can( 'install_plugins' );
 	}
 
@@ -237,7 +241,7 @@ final class Kashiwazaki_Next_Gen_Images_Settings {
 	 * 設定画面で入力されたファイルの場所を確かめる。
 	 *
 	 * 中身は書き換えない（書き換えると、別の場所を指すことになるため）。受け付けられない値のときは、保存済みの値のままにする。
-	 * 実際に使えるかどうか（絶対パスか・ファイルがあるか・実行できるか・権限は安全か）は、使うときに Engine::cavif_status() が確かめる。
+	 * 実際に使えるかどうか（絶対パスか・ファイルがあるか・実行できるか・権限は安全か）は、使うときに Engine::ctkimg_status() が確かめる。
 	 *
 	 * @param mixed  $value    入力。
 	 * @param string $fallback 受け付けられないときに使う値（保存済みの値）。

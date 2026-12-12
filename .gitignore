@@ -34,7 +34,30 @@ node_modules/
 .env
 .env.local
 
-# AI / 開発ツール設定 (公開リポジトリに入れない)
+# ローカル設定・作業用ファイル
+.copilot/
+.github/copilot/
+.tmp/
+/-f
+/-t
+/-t.progress
+/*.png
+/*.jpg
+/*.jpeg
+/*.gif
+/*.bmp
+/*.md.bak
+/node_modules/
+composer.json
+composer.lock
+package.json
+package-lock.json
+test-*.js
+*.swo
+.phpunit.result.cache
+.phpunit.cache/
+wp-config.php
+
 .claude/
 CLAUDE.md
 .codex

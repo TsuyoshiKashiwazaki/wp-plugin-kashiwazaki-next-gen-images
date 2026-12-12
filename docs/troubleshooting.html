@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">Next-Gen Images</h2>
-            <span class="version">v1.0.2</span>
+            <span class="version">v1.0.3</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -23,7 +23,7 @@
             <li><a href="media.html">メディアライブラリ</a></li>
             <li><a href="delivery.html">サイトでの表示のしくみ</a></li>
             <li><a href="cli.html">コマンドでの操作</a></li>
-            <li><a href="cavif.html">cavif で AVIF を作る</a></li>
+            <li><a href="ctkimg.html">ctkimg で変換する</a></li>
             <li><a href="troubleshooting.html">トラブルシューティング</a></li>
         </ul>
     </nav>
@@ -51,9 +51,12 @@
 <h3>以前の版で作った PNG・GIF の WebP を、完全な劣化なしで作り直したい</h3>
 <p><strong>原因:</strong> 以前の版では、Imagick で作る「劣化なし」の WebP が、画質の設定のために完全な劣化なしになっていませんでした（見た目の違いはごくわずかです）。この版からは、Imagick で作るときも劣化なしで作ります（目に見える画素が元と同じになります。16 ビットの PNG は WebP の形式の上で 8 ビットになります。サーバーの PHP の GD で作るときは、半透明の部分の透明度がわずかに丸められます）。すでにある WebP は自動では作り直しません。</p>
 <div class="step"><div class="step-number">1</div><div class="step-body"><p>「設定」タブで「PNG・GIF は劣化なしで変換」がオンになっていることを確かめます。</p></div></div><div class="step"><div class="step-number">2</div><div class="step-body"><p>「一括変換」タブで「すべて作り直す」をオンにして、「一括変換を開始」を押します。劣化なしにすると元より大きくなる画像は、「軽くならなければ保存しない」の設定に従って WebP を作らず、元の画像を表示します。</p></div></div>
+<h3>ctkimg の入手先が分からない・設定しても使えない</h3>
+<p>プラグイン一覧の「ctkimg の入手と設定」を開きます。<a href="ctkimg.html#download">サーバー別の ZIP</a> は解凍してから使います。WordPress にインストールする ZIP ではありません。</p>
+<p>「診断」の ctkimg 行が「—」なら場所が未設定です。「× 利用不可」なら <a href="ctkimg.html#help">備考の理由ごとの対処</a> を確認し、「動作確認をやり直す」を押します。</p>
 <h3>AVIF が作られない</h3>
 <p><strong>原因:</strong> サーバーが AVIF に対応していないか、「PNG・GIF は劣化なしで変換」がオンで、その画像が PNG・GIF です。</p>
-<div class="step"><div class="step-number">1</div><div class="step-body"><p>「診断」タブで AVIF が「○ 利用可」か確かめます。「× 利用不可」なら WebP だけで動きます。サーバーの PHP が AVIF を作れないときでも、変換プログラムの cavif を追加すれば AVIF を作れます（<a href="cavif.html">cavif で AVIF を作る</a>）。</p></div></div><div class="step"><div class="step-number">2</div><div class="step-body"><p>PNG・GIF の AVIF を作りたい場合は、「PNG・GIF は劣化なしで変換」をオフにして設定を保存し、「一括変換」タブで「一括変換を開始」を押します（すでにある PNG・GIF の AVIF が作られます。文字や線が少しにじむことがあります）。</p></div></div>
+<div class="step"><div class="step-number">1</div><div class="step-body"><p>「診断」タブで AVIF が「○ 利用可」か確かめます。「設定」で AVIF がオンかも確認します。GD・Imagick が AVIF を作れないときは、利用条件を満たすサーバーなら ctkimg で補えます（<a href="ctkimg.html">ctkimg で変換する</a>）。</p></div></div><div class="step"><div class="step-number">2</div><div class="step-body"><p>PNG・GIF の AVIF を作りたい場合は、「PNG・GIF は劣化なしで変換」をオフにして設定を保存し、「一括変換」タブで「一括変換を開始」を押します（すでにある PNG・GIF の AVIF が作られます。文字や線が少しにじむことがあります）。</p></div></div>
 <h3>画面に「確認用の鍵が切れた」ような英語の短いエラーが出る</h3>
 <p><strong>原因:</strong> 画面を開いてから時間が経ち、操作の確認に使う情報の期限が切れました。または権限がありません。</p>
 <div class="step"><div class="step-number">1</div><div class="step-body"><p>画面を読み込み直してから、もう一度操作します。</p></div></div>
@@ -62,16 +65,16 @@
 <div class="step"><div class="step-number">1</div><div class="step-body"><p>ページキャッシュ系のプラグインやサーバーのキャッシュを消します。</p></div></div>
 </section>
 <section><h2>動作要件と制限</h2>
-<table><thead><tr><th style="width:35%;">項目</th><th>内容</th></tr></thead><tbody><tr><td>WordPress</td><td>5.9 以上</td></tr><tr><td>PHP</td><td>7.4 以上。GD または Imagick が必要</td></tr><tr><td>AVIF</td><td>PHP 8.1 以上で AVIF に対応した GD、AVIF に対応した Imagick、変換プログラムの cavif のどれか</td></tr><tr><td>対応する画像</td><td>JPEG・PNG・GIF・WebP（アニメーション画像は変換しません）</td></tr><tr><td>時間のかかる処理</td><td>一括変換は画像の数に応じて時間がかかります。1 回の処理はサーバーの時間制限の半分（5〜20 秒）で区切って進めます</td></tr><tr><td>表示が切り替わる範囲</td><td>このサイトのメディアライブラリの画像だけ。CSS の背景画像は対象外</td></tr><tr><td>ブラウザ</td><td>すべてのブラウザで表示できます（WebP・AVIF に対応していないブラウザには元の画像）</td></tr></tbody></table>
+<table><thead><tr><th style="width:35%;">項目</th><th>内容</th></tr></thead><tbody><tr><td>WordPress</td><td>5.9 以上</td></tr><tr><td>PHP</td><td>7.4 以上。GD または Imagick が必要</td></tr><tr><td>AVIF</td><td>PHP 8.1 以上で AVIF に対応した GD、AVIF に対応した Imagick、変換プログラムの ctkimg のどれか</td></tr><tr><td>対応する画像</td><td>JPEG・PNG・GIF・WebP（アニメーション画像は変換しません）</td></tr><tr><td>時間のかかる処理</td><td>一括変換は画像の数に応じて時間がかかります。1 回の処理はサーバーの時間制限の半分（5〜20 秒）で区切って進めます</td></tr><tr><td>表示が切り替わる範囲</td><td>このサイトのメディアライブラリの画像だけ。CSS の背景画像は対象外</td></tr><tr><td>ブラウザ</td><td>すべてのブラウザで表示できます（WebP・AVIF に対応していないブラウザには元の画像）</td></tr></tbody></table>
 </section>
 
         <nav class="page-nav">
-            <a href="cavif.html" class="prev">&laquo; cavif で AVIF を作る</a>
+            <a href="ctkimg.html" class="prev">&laquo; ctkimg で変換する</a>
             <span></span>
         </nav>
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
-            <p>プラグイン: Kashiwazaki Next-Gen Images v1.0.2</p>
+            <p>プラグイン: Kashiwazaki Next-Gen Images v1.0.3</p>
         </footer>
     </main>
     <div class="lightbox"></div>

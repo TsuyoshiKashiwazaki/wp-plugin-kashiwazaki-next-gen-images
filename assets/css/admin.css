@@ -25,7 +25,7 @@
 .kashiwazaki-next-gen-images-box {
 	background: var(--kashiwazaki-next-gen-images-bg);
 	border: 1px solid var(--kashiwazaki-next-gen-images-border);
-	border-radius: 10px;
+	border-radius: 0;
 	box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
 	margin: 0;
 	max-width: none;
@@ -33,7 +33,7 @@
 }
 .kashiwazaki-next-gen-images-box { margin: 0 0 18px; padding: 0 22px 18px; }
 .kashiwazaki-next-gen-images-box > h2 { margin: 0 -22px 14px; padding: 14px 22px; border-bottom: 1px solid var(--kashiwazaki-next-gen-images-border); font-size: 15px; }
-.kashiwazaki-next-gen-images-card-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--kashiwazaki-next-gen-images-border); background: #f6f7f7; border-radius: 10px 10px 0 0; }
+.kashiwazaki-next-gen-images-card-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--kashiwazaki-next-gen-images-border); background: #f6f7f7; border-radius: 0; }
 .kashiwazaki-next-gen-images-card-head .dashicons,
 .kashiwazaki-next-gen-images-advanced summary .dashicons { flex: none; width: 36px; height: 36px; font-size: 20px; line-height: 36px; text-align: center; border-radius: 8px; background: #e7f0f8; color: var(--kashiwazaki-next-gen-images-accent); }
 .kashiwazaki-next-gen-images-card-title { margin: 0; padding: 0; font-size: 15px; font-weight: 600; line-height: 1.3; }
@@ -116,13 +116,27 @@
 .kashiwazaki-next-gen-images-tip.is-dismissed .kashiwazaki-next-gen-images-tip-text { display: none; }
 
 /* ---- 詳細設定（折りたたみ）---- */
-.kashiwazaki-next-gen-images-advanced > summary { display: flex; align-items: center; gap: 12px; padding: 14px 18px; list-style: none; cursor: pointer; border-radius: 10px; }
+.kashiwazaki-next-gen-images-advanced > summary { display: flex; align-items: center; gap: 12px; padding: 14px 18px; list-style: none; cursor: pointer; border-radius: 0; }
 .kashiwazaki-next-gen-images-advanced > summary::-webkit-details-marker { display: none; }
 .kashiwazaki-next-gen-images-advanced > summary::after { content: "\f347"; margin-left: auto; font-family: dashicons; color: var(--kashiwazaki-next-gen-images-muted); }
-.kashiwazaki-next-gen-images-advanced[open] > summary { border-bottom: 1px solid var(--kashiwazaki-next-gen-images-border); border-radius: 10px 10px 0 0; background: #f6f7f7; }
+.kashiwazaki-next-gen-images-advanced[open] > summary { border-bottom: 1px solid var(--kashiwazaki-next-gen-images-border); border-radius: 0; background: #f6f7f7; }
 .kashiwazaki-next-gen-images-advanced[open] > summary::after { content: "\f343"; }
 .kashiwazaki-next-gen-images-advanced .kashiwazaki-next-gen-images-card-sub { margin: 0 0 0 4px; }
 .kashiwazaki-next-gen-images-advanced > summary .kashiwazaki-next-gen-images-card-title { font-size: 15px; }
+
+/* ---- ctkimg の入手と設定 ---- */
+.kashiwazaki-next-gen-images-ctkimg-entry,
+.kashiwazaki-next-gen-images-ctkimg { border-top: 1px solid var(--kashiwazaki-next-gen-images-border); margin-top: 12px; padding-top: 12px; overflow-wrap: anywhere; }
+.kashiwazaki-next-gen-images-ctkimg-entry { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.kashiwazaki-next-gen-images-ctkimg-entry p { flex: 1 0 100%; margin: 0; }
+.kashiwazaki-next-gen-images-ctkimg { scroll-margin-top: 60px; border-top: 0; margin-top: 0; border-bottom: 1px solid var(--kashiwazaki-next-gen-images-border); padding-bottom: 16px; }
+.kashiwazaki-next-gen-images-ctkimg h3 { margin: 0; font-size: 15px; }
+.kashiwazaki-next-gen-images-ctkimg p,
+.kashiwazaki-next-gen-images-ctkimg ol { margin-block: 10px; line-height: 1.65; }
+.kashiwazaki-next-gen-images-downloads { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 20px; margin: 14px 0; }
+.kashiwazaki-next-gen-images-downloads li { display: grid; gap: 4px; margin: 0; text-align: center; max-width: 100%; }
+.kashiwazaki-next-gen-images-downloads .button { white-space: normal; height: auto; }
+.kashiwazaki-next-gen-images-pathfield input[type="text"] { border-radius: 0; }
 
 /* ---- 保存バー ---- */
 .kashiwazaki-next-gen-images-savebar { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 14px; margin: 18px -10px 0; padding: 12px 10px; background: rgba(240, 240, 241, .94); border-top: 1px solid var(--kashiwazaki-next-gen-images-border); backdrop-filter: blur(4px); }
@@ -170,8 +184,17 @@
 .column-kashiwazaki_next_gen_images { width: 170px; }
 
 @media (max-width: 782px) {
-	.kashiwazaki-next-gen-images-grid { grid-template-columns: 1fr; }
-	.kashiwazaki-next-gen-images-row-control { justify-content: flex-start; flex: 1 1 100%; }
+	.kashiwazaki-next-gen-images-grid { grid-template-columns: minmax(0, 1fr); }
+	.kashiwazaki-next-gen-images-row-control { justify-content: flex-start; flex: 1 1 100%; min-width: 0; }
+	.kashiwazaki-next-gen-images-segmented span { padding-inline: 7px; white-space: normal; }
+	.kashiwazaki-next-gen-images-box { padding-inline: 12px; }
+	.kashiwazaki-next-gen-images-box > h2 { margin-inline: -12px; padding-inline: 12px; }
+	.kashiwazaki-next-gen-images-box .widefat :is(th, td) { padding-inline: 5px; overflow-wrap: anywhere; }
+	.kashiwazaki-next-gen-images-engines tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
+	.kashiwazaki-next-gen-images-engines :is(th, td):nth-child(2),
+	.kashiwazaki-next-gen-images-engines :is(th, td):nth-child(3) { min-width: 5.5em; text-align: center; }
+	.kashiwazaki-next-gen-images-engines th:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.kashiwazaki-next-gen-images-engines td:last-child { grid-column: 1 / -1; padding-top: 0; }
 	.kashiwazaki-next-gen-images-row-control select,
 	.kashiwazaki-next-gen-images-row-control textarea { min-width: 0; width: 100%; }
 	.kashiwazaki-next-gen-images-tip-text { max-width: 240px; }

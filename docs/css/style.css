@@ -623,6 +623,10 @@ li {
         padding: 60px 20px 40px;
     }
 
+    .step-body {
+        min-width: 0;
+    }
+
     .hamburger-btn {
         display: flex;
     }

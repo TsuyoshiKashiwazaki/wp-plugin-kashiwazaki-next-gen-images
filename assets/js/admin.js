@@ -27,6 +27,26 @@
 			});
 	}
 
+	/* プラグイン一覧・診断からの移動と、設定画面内での再クリックに対応する。 */
+	var guide = byId('ctkimg');
+	if (guide) {
+		var guideHash = '#' + guide.id;
+		var openGuide = function () {
+			if (window.location.hash !== guideHash) { return; }
+			var details = guide.closest('details');
+			if (details) { details.open = true; }
+			guide.focus({ preventScroll: true });
+			guide.scrollIntoView({ block: 'start' });
+		};
+		window.addEventListener('hashchange', openGuide);
+		document.querySelectorAll('a[href="' + guideHash + '"]').forEach(function (link) {
+			link.addEventListener('click', function (event) {
+				if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { openGuide(); }
+			});
+		});
+		openGuide();
+	}
+
 	/* ---- ツールチップ（WAI-ARIA の Tooltip パターン）----
 	 * ホバーとフォーカスで表示（CSS）。Esc で閉じる。タッチでは「？」をタップで開閉する。 */
 	function closeTips(except) {

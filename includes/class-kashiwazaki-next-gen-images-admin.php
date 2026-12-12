@@ -17,6 +17,9 @@ final class Kashiwazaki_Next_Gen_Images_Admin {
 	const NONCE_ACTION = 'kashiwazaki_next_gen_images_ajax';
 	const AJAX_PREFIX  = 'kashiwazaki_next_gen_images_';
 	const MENU_TITLE   = 'Kashiwazaki Next-Gen Images';
+	const CTKIMG_GUIDE = 'https://tsuyoshikashiwazaki.github.io/wp-plugin-kashiwazaki-next-gen-images/ctkimg.html';
+	const CTKIMG_REPO  = 'https://github.com/TsuyoshiKashiwazaki/cli-ctkimg';
+	const CTKIMG_TAG   = 'v1.0.0';
 
 	/**
 	 * 画像フォルダの .htaccess に書き足す区画の名前（# BEGIN 〜 / # END 〜 の目印）。
@@ -237,14 +240,15 @@ final class Kashiwazaki_Next_Gen_Images_Admin {
 	 * @return void
 	 */
 	private static function render_settings_tab() {
-		$s       = Kashiwazaki_Next_Gen_Images_Settings::get();
-		$support = Kashiwazaki_Next_Gen_Images_Engine::support();
+		$s             = Kashiwazaki_Next_Gen_Images_Settings::get();
+		$support       = Kashiwazaki_Next_Gen_Images_Engine::support();
+		$ctkimg_status = Kashiwazaki_Next_Gen_Images_Engine::ctkimg_status();
 
 		self::maybe_auto_mime_test();
 		$mime = get_option( Kashiwazaki_Next_Gen_Images_Settings::MIME_OPTION, array() );
 
 		if ( empty( $support['webp'] ) && empty( $support['avif'] ) ) {
-			echo '<div class="notice notice-error"><p>' . esc_html__( 'このサーバーでは WebP・AVIF を作れません（PHP の GD か Imagick が必要です）。変換は行われず、サイトの表示には影響しません。詳しくは「診断」タブをご覧ください。', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</p></div>';
+			echo '<div class="notice notice-error"><p>' . esc_html__( '現在は WebP・AVIF のどちらも作れません。元の画像を表示します。「変換する形式」で ctkimg の利用条件を確認するか、「診断」でサーバーの対応状況を確認してください。', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</p></div>';
 		}
 		if ( is_array( $mime ) ) {
 			foreach ( array( 'webp', 'avif' ) as $f ) {
@@ -271,13 +275,14 @@ final class Kashiwazaki_Next_Gen_Images_Admin {
 			'avif' => array( 'AVIF', __( 'WebP よりさらに軽くなります。変換に少し時間がかかります。', 'wp-plugin-kashiwazaki-next-gen-images' ) ),
 		) as $f => $info ) {
 			$available = ! empty( $support[ $f ] );
-			$tip       = $info[1] . ' ' . ( $available ? self::engine_summary( Kashiwazaki_Next_Gen_Images_Engine::engines_for( $f ) ) : __( 'このサーバーの PHP が対応していないため作れません。', 'wp-plugin-kashiwazaki-next-gen-images' ) );
+			$tip       = $info[1] . ' ' . ( $available ? self::engine_summary( Kashiwazaki_Next_Gen_Images_Engine::engines_for( $f ) ) : __( '今の設定では作れません。下の「ctkimg の入手と設定」で利用条件を確認できます。', 'wp-plugin-kashiwazaki-next-gen-images' ) );
 			$badge     = $available
 				? '<span class="kashiwazaki-next-gen-images-badge kashiwazaki-next-gen-images-badge-ok">' . esc_html__( '作成できます', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</span>'
-				: '<span class="kashiwazaki-next-gen-images-badge kashiwazaki-next-gen-images-badge-ng">' . esc_html__( 'このサーバーでは作れません', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</span>';
+				: '<span class="kashiwazaki-next-gen-images-badge kashiwazaki-next-gen-images-badge-ng">' . esc_html__( '現在は作れません', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</span>';
 			self::ui_switch_row( 'enable_' . $f, $info[0], $s[ 'enable_' . $f ], $tip, $badge );
 		}
 		echo '<p class="kashiwazaki-next-gen-images-hint">' . esc_html__( '表示は AVIF → WebP → 元の画像の順に、ブラウザが使えるものを選びます。', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</p>';
+		self::render_ctkimg_entry( $support, $ctkimg_status['configured'] );
 		self::ui_card_close();
 
 		// 2. 画質と軽さ。
@@ -324,38 +329,38 @@ final class Kashiwazaki_Next_Gen_Images_Admin {
 
 		// 5. 詳細設定（折りたたみ）。
 		echo '<details class="kashiwazaki-next-gen-images-card kashiwazaki-next-gen-images-card-wide kashiwazaki-next-gen-images-advanced">';
-		echo '<summary><span class="dashicons dashicons-admin-generic" aria-hidden="true"></span><span class="kashiwazaki-next-gen-images-card-title">' . esc_html__( '詳細設定', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</span><span class="kashiwazaki-next-gen-images-card-sub">' . esc_html__( '通常は変更不要です', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</span></summary>';
+		echo '<summary><span class="dashicons dashicons-admin-generic" aria-hidden="true"></span><span class="kashiwazaki-next-gen-images-card-title">' . esc_html__( '詳細設定', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</span><span class="kashiwazaki-next-gen-images-card-sub">' . esc_html__( 'ctkimg の入手と設定・変換エンジン・除外設定など', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</span></summary>';
 		echo '<div class="kashiwazaki-next-gen-images-card-body">';
 
-		$opt = Kashiwazaki_Next_Gen_Images_Settings::OPTION;
+		$opt            = Kashiwazaki_Next_Gen_Images_Settings::OPTION;
+		$ctkimg_locked  = defined( Kashiwazaki_Next_Gen_Images_Engine::CTKIMG_CONSTANT );
+		$ctkimg_allowed = Kashiwazaki_Next_Gen_Images_Settings::can_set_ctkimg_path();
+		self::render_ctkimg_guide( ! $ctkimg_locked && $ctkimg_allowed, $ctkimg_status['configured'] );
 		self::ui_row_open( 'engine_preference', __( '変換エンジン', 'wp-plugin-kashiwazaki-next-gen-images' ), __( '画像を作る道具です。「自動」なら、使えるものを優先順に使います。指定した道具で失敗したときは、使える別の道具で自動的にやり直します。', 'wp-plugin-kashiwazaki-next-gen-images' ) );
 		echo '<select id="kashiwazaki-next-gen-images-field-engine_preference" name="' . esc_attr( $opt ) . '[engine_preference]">';
 		foreach ( array(
 			'auto'    => __( '自動（おすすめ）', 'wp-plugin-kashiwazaki-next-gen-images' ),
 			'gd'      => 'GD',
 			'imagick' => 'Imagick',
-			'cavif'   => __( 'cavif（外部プログラム・AVIF のみ）', 'wp-plugin-kashiwazaki-next-gen-images' ),
+			'ctkimg'   => __( 'ctkimg（外部プログラム）', 'wp-plugin-kashiwazaki-next-gen-images' ),
 		) as $value => $label ) {
 			printf( '<option value="%1$s" %2$s>%3$s</option>', esc_attr( $value ), selected( $s['engine_preference'], $value, false ), esc_html( $label ) );
 		}
 		echo '</select>';
 		self::ui_row_close();
 
-		// cavif（外部の AVIF 変換プログラム）の場所。wp-config.php で指定されているとき・変える権限が無いときは、表示だけにする。
-		$cavif_locked  = defined( Kashiwazaki_Next_Gen_Images_Engine::CAVIF_CONSTANT );
-		$cavif_allowed = Kashiwazaki_Next_Gen_Images_Settings::can_set_cavif_path();
-		$cavif_status  = Kashiwazaki_Next_Gen_Images_Engine::cavif_status();
-		$cavif_value   = $cavif_locked ? ( $cavif_status['configured'] ? (string) constant( Kashiwazaki_Next_Gen_Images_Engine::CAVIF_CONSTANT ) : '' ) : (string) $s['cavif_path'];
-		self::ui_row_open( 'cavif_path', __( 'cavif の場所', 'wp-plugin-kashiwazaki-next-gen-images' ), __( 'サーバーの PHP が AVIF を作れないときに使う、変換プログラム「cavif」の場所です。cavif のファイルをサーバーに置き、その場所を入力して保存します。空欄なら使いません（外部のプログラムは実行しません）。', 'wp-plugin-kashiwazaki-next-gen-images' ) );
+		// ctkimg（外部の WebP・AVIF 変換プログラム）の場所。wp-config.php で指定されているとき・変える権限が無いときは、表示だけにする。
+		$ctkimg_value = $ctkimg_locked ? ( $ctkimg_status['configured'] ? (string) constant( Kashiwazaki_Next_Gen_Images_Engine::CTKIMG_CONSTANT ) : '' ) : (string) $s['ctkimg_path'];
+		self::ui_row_open( 'ctkimg_path', __( 'ctkimg の場所', 'wp-plugin-kashiwazaki-next-gen-images' ), __( 'WebP・AVIF を作る外部プログラム「ctkimg」の場所です。ctkimg のファイルをサーバーに置き、その場所を入力して保存します。空欄なら使いません（外部のプログラムは実行しません）。', 'wp-plugin-kashiwazaki-next-gen-images' ) );
 		echo '<div class="kashiwazaki-next-gen-images-pathfield">';
 		printf(
-			'<input type="text" id="kashiwazaki-next-gen-images-field-cavif_path" name="%1$s[cavif_path]" value="%2$s" class="large-text code" placeholder="%3$s" spellcheck="false" autocomplete="off" %4$s>',
+			'<input type="text" id="kashiwazaki-next-gen-images-field-ctkimg_path" name="%1$s[ctkimg_path]" value="%2$s" class="large-text code" placeholder="%3$s" spellcheck="false" autocomplete="off" %4$s>',
 			esc_attr( $opt ),
-			esc_attr( $cavif_value ),
-			esc_attr__( '例: /home/アカウント名/bin/cavif', 'wp-plugin-kashiwazaki-next-gen-images' ),
-			disabled( $cavif_locked || ! $cavif_allowed, true, false )
+			esc_attr( $ctkimg_value ),
+			esc_attr( 'Windows' === PHP_OS_FAMILY ? __( '例: C:\\bin\\ctkimg.exe', 'wp-plugin-kashiwazaki-next-gen-images' ) : __( '例: /home/アカウント名/bin/ctkimg', 'wp-plugin-kashiwazaki-next-gen-images' ) ),
+			disabled( $ctkimg_locked || ! $ctkimg_allowed, true, false )
 		);
-		self::render_cavif_field_note( $cavif_locked, $cavif_allowed, $cavif_status );
+		self::render_ctkimg_field_note( $ctkimg_locked, $ctkimg_allowed, $ctkimg_status );
 		echo '</div>';
 		self::ui_row_close();
 
@@ -561,19 +566,10 @@ final class Kashiwazaki_Next_Gen_Images_Admin {
 		if ( empty( $engines ) ) {
 			return '';
 		}
-		$first = self::engine_label( $engines[0] );
-		if ( count( $engines ) >= 2 ) {
-			return sprintf(
-				/* translators: 1: first engine name, 2: second engine name */
-				__( '画像を作る道具は %1$s を使い、うまくいかないときは %2$s で作り直します。', 'wp-plugin-kashiwazaki-next-gen-images' ),
-				$first,
-				self::engine_label( $engines[1] )
-			);
-		}
 		return sprintf(
-			/* translators: %s: engine name */
-			__( '画像を作る道具は %s だけです。', 'wp-plugin-kashiwazaki-next-gen-images' ),
-			$first
+			/* translators: %s: available engines in order of preference. */
+			__( '変換を試す順番：%s', 'wp-plugin-kashiwazaki-next-gen-images' ),
+			implode( ' → ', array_map( array( __CLASS__, 'engine_label' ), $engines ) )
 		);
 	}
 
@@ -584,26 +580,135 @@ final class Kashiwazaki_Next_Gen_Images_Admin {
 	 * @return string
 	 */
 	private static function engine_label( $engine ) {
-		if ( 'cavif' === $engine ) {
-			return 'cavif';
+		if ( 'ctkimg' === $engine ) {
+			return 'ctkimg';
 		}
 		return ( 'imagick' === $engine ) ? 'Imagick' : 'GD';
 	}
 
-	/**
-	 * 設定タブの「cavif の場所」の欄の下に出す説明（いまの状態と、入力できない理由）。
+	/** プラグイン一覧・設定・診断から、画面写真付きの手順を直接開く。 */
+	public static function ctkimg_guide_link() {
+		return '<a href="' . esc_url( self::CTKIMG_GUIDE ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'ctkimg 図解マニュアル（別タブ）', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</a>';
+	}
+
+	/** 設定と診断で、未設定・利用不可・一部だけ成功を区別する。 */
+	private static function render_ctkimg_entry( array $support, $configured, $diagnosis = false ) {
+		$settings = admin_url( 'admin.php?page=' . KASHIWAZAKI_NEXT_GEN_IMAGES_SLUG );
+		$target   = ( $diagnosis ? $settings : '' ) . '#kashiwazaki-next-gen-images-ctkimg';
+		$missing  = array();
+		$results  = array();
+		foreach ( array( 'webp' => 'WebP', 'avif' => 'AVIF' ) as $format => $name ) {
+			if ( empty( $support[ $format ] ) ) {
+				$missing[] = $name;
+			}
+			$results[] = $name . ' ' . ( in_array( 'ctkimg', $support[ $format ], true ) ? __( '○ 利用可', 'wp-plugin-kashiwazaki-next-gen-images' ) : __( '× 利用不可', 'wp-plugin-kashiwazaki-next-gen-images' ) );
+		}
+		echo '<div class="kashiwazaki-next-gen-images-ctkimg-entry">';
+		if ( ! $configured ) {
+			$blocked = Kashiwazaki_Next_Gen_Images_Engine::ctkimg_requirement_error();
+			if ( defined( Kashiwazaki_Next_Gen_Images_Engine::CTKIMG_CONSTANT ) ) {
+				$message = __( 'サーバー側の設定で ctkimg が無効になっています。', 'wp-plugin-kashiwazaki-next-gen-images' );
+			} elseif ( $blocked ) {
+				$message = self::ctkimg_error( $blocked );
+			} elseif ( ! $missing ) {
+				$message = __( 'WebP・AVIF ともに作れるので、ctkimg の追加は任意です。', 'wp-plugin-kashiwazaki-next-gen-images' );
+			} elseif ( ! Kashiwazaki_Next_Gen_Images_Settings::can_set_ctkimg_path() ) {
+				$message = __( 'ctkimg の追加は、プラグインをインストールできる管理者にご相談ください。', 'wp-plugin-kashiwazaki-next-gen-images' );
+			} else {
+				/* translators: %s: formats unavailable with the current engines. */
+				$message = sprintf( __( '%s を作りたい場合は、サーバーに画像変換ツール ctkimg を追加する方法があります。', 'wp-plugin-kashiwazaki-next-gen-images' ), implode( '・', $missing ) );
+			}
+			echo '<p>' . esc_html( $message ) . '</p>';
+		} elseif ( ! $diagnosis ) {
+			echo '<p><strong>' . esc_html__( 'ctkimg の動作確認', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</strong>　' . esc_html( implode( ' ／ ', $results ) ) . '</p>';
+		}
+		echo '<a class="button" href="' . esc_url( $target ) . '">' . esc_html__( 'ctkimg の入手と設定', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</a> ';
+		echo self::ctkimg_guide_link(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- リンク生成時にエスケープ済み。
+		if ( ! $diagnosis ) {
+			echo '<a href="' . esc_url( add_query_arg( 'tab', 'status', $settings ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( '診断を見る（別タブ）', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</a>';
+		}
+		echo '</div>';
+	}
+
+	/** OS と CPU が一致した配布物だけを候補にする。ダウンロードは利用者が行う。 */
+	private static function render_ctkimg_downloads() {
+		$packages = array(
+			'linux-x86_64'   => 'Linux x86_64',
+			'windows-x86_64' => 'Windows x64',
+			'macos-arm64'    => __( 'macOS 13 以降（Apple Silicon）', 'wp-plugin-kashiwazaki-next-gen-images' ),
+		);
+		$cpu = Kashiwazaki_Next_Gen_Images_Engine::server_cpu();
+		$key = '';
+		if ( in_array( $cpu, array( 'x86_64', 'amd64' ), true ) && in_array( PHP_OS_FAMILY, array( 'Linux', 'Windows' ), true ) ) {
+			$key = strtolower( PHP_OS_FAMILY ) . '-x86_64';
+		} elseif ( 'Darwin' === PHP_OS_FAMILY && in_array( $cpu, array( 'arm64', 'aarch64' ), true ) ) {
+			$key = 'macos-arm64';
+		}
+		$base = self::CTKIMG_REPO . '/releases/download/' . self::CTKIMG_TAG . '/';
+		?>
+		<p><strong><?php esc_html_e( 'パソコンではなく、WordPress が動くサーバーに合わせて選びます。', 'wp-plugin-kashiwazaki-next-gen-images' ); ?></strong>
+			<?php esc_html_e( 'ビルドや SSH 操作は不要です。PHP からの外部プログラム実行と、作業用フォルダでのハードリンクが許可されているか、サーバー会社に確認してください。', 'wp-plugin-kashiwazaki-next-gen-images' ); ?></p>
+		<?php if ( '' === $key ) : ?>
+			<p><?php esc_html_e( 'このサーバーに合う ZIP を特定できません。OS と CPU を確認し、下の一覧に該当しない場合はダウンロードしないでください。', 'wp-plugin-kashiwazaki-next-gen-images' ); ?></p>
+		<?php endif; ?>
+		<ul class="kashiwazaki-next-gen-images-downloads">
+			<?php foreach ( $packages as $id => $label ) : ?>
+				<li>
+					<a class="button<?php echo $key === $id ? ' button-primary' : ''; ?>" href="<?php echo esc_url( $base . 'ctkimg-' . $id . '.zip' ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $label . ' ZIP' ); ?></a>
+					<?php if ( $key === $id ) : ?><strong><?php esc_html_e( 'このサーバーの候補', 'wp-plugin-kashiwazaki-next-gen-images' ); ?></strong><?php endif; ?>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+		<p class="description"><?php esc_html_e( 'macOS は実機未確認で、Apple の Developer ID 署名・公証はありません。', 'wp-plugin-kashiwazaki-next-gen-images' ); ?><br>
+			<a href="<?php echo esc_url( self::CTKIMG_REPO . '/releases/tag/' . self::CTKIMG_TAG ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( 'GitHub: ctkimg ' . self::CTKIMG_TAG ); ?></a> ·
+			<a href="<?php echo esc_url( $base . 'SHA256SUMS.txt' ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'ファイルの照合用（SHA-256）', 'wp-plugin-kashiwazaki-next-gen-images' ); ?></a>
+		</p>
+		<?php
+	}
+
+	/** 設定タブの案内。 */
+	private static function render_ctkimg_guide( $editable, $configured ) {
+		$blocked = Kashiwazaki_Next_Gen_Images_Engine::ctkimg_requirement_error();
+		?>
+		<section class="kashiwazaki-next-gen-images-ctkimg" id="kashiwazaki-next-gen-images-ctkimg" tabindex="-1">
+			<h3><?php esc_html_e( 'ctkimg の入手と設定', 'wp-plugin-kashiwazaki-next-gen-images' ); ?></h3>
+			<p><?php esc_html_e( 'ctkimg はサーバー内で画像を変換します。例えば、GD で WebP しか作れないときに、AVIF を ctkimg で作れます。画像を外部に送りません。', 'wp-plugin-kashiwazaki-next-gen-images' ); ?></p>
+			<?php if ( $editable && $configured ) : ?>
+				<p><?php esc_html_e( 'すでに場所が指定されています。使うのをやめる場合は、「ctkimg の場所」を空欄にして保存してください。作成済みの画像は残ります。', 'wp-plugin-kashiwazaki-next-gen-images' ); ?></p>
+			<?php endif; ?>
+			<?php if ( ! $editable ) : ?>
+				<p><?php esc_html_e( 'この画面では場所を変更できません。下の「ctkimg の場所」で理由を確認し、サイトの管理者にご相談ください。', 'wp-plugin-kashiwazaki-next-gen-images' ); ?></p>
+			<?php elseif ( $blocked ) : ?>
+				<p><strong><?php echo esc_html( self::ctkimg_error( $blocked ) ); ?></strong> <?php esc_html_e( 'ダウンロードの前に、サーバー会社に利用条件をご確認ください。', 'wp-plugin-kashiwazaki-next-gen-images' ); ?></p>
+			<?php else : ?>
+				<?php self::render_ctkimg_downloads(); ?>
+				<ol>
+					<li><?php esc_html_e( 'パソコンで ZIP を解凍します。「プラグインを追加」にはアップロードしません。', 'wp-plugin-kashiwazaki-next-gen-images' ); ?></li>
+					<li><?php esc_html_e( 'サーバーのファイルマネージャーか SFTP で、公開フォルダの外に専用の bin フォルダを作り、ctkimg（Windows は ctkimg.exe）だけを置きます。', 'wp-plugin-kashiwazaki-next-gen-images' ); ?></li>
+					<li><?php esc_html_e( 'PHP から実行できる権限にします。Linux で PHP が所有者として動く場合、専用フォルダとファイルの権限は 700 にします。', 'wp-plugin-kashiwazaki-next-gen-images' ); ?></li>
+					<li><?php esc_html_e( '下の「ctkimg の場所」にファイル名まで含むサーバー上の絶対パスを入力し、「変更を保存」を押します。「診断」で使いたい形式が「○ 利用可」なら準備完了です。', 'wp-plugin-kashiwazaki-next-gen-images' ); ?></li>
+				</ol>
+			<?php endif; ?>
+			<p><?php esc_html_e( '「自動」は形式ごとに Imagick → GD → ctkimg の順で試します。ctkimg を先に試すには、変換エンジンで「ctkimg（外部プログラム）」を選びます。', 'wp-plugin-kashiwazaki-next-gen-images' ); ?></p>
+			<p><?php esc_html_e( '使いたい形式は「変換する形式」でオンにしてください。既存の画像は保存だけでは変わりません。まずメディアライブラリで JPEG を 1 枚試してください。', 'wp-plugin-kashiwazaki-next-gen-images' ); ?></p>
+			<?php echo self::ctkimg_guide_link(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- リンク生成時にエスケープ済み。 ?>
+		</section>
+		<?php
+	}
+
+	/** 設定タブの「ctkimg の場所」の欄の下に出す説明（いまの状態と、入力できない理由）。
 	 *
 	 * @param bool  $locked  wp-config.php で指定されているか（そのときは、この欄では変えられない）。
 	 * @param bool  $allowed いまの利用者が、この欄を変えられるか。
-	 * @param array $status  Engine::cavif_status() の結果。
+	 * @param array $status  Engine::ctkimg_status() の結果。
 	 * @return void
 	 */
-	private static function render_cavif_field_note( $locked, $allowed, array $status ) {
+	private static function render_ctkimg_field_note( $locked, $allowed, array $status ) {
 		$lines = array();
 		if ( $locked ) {
 			$lines[] = $status['configured']
-				? __( 'wp-config.php で指定されているため、ここでは変更できません。', 'wp-plugin-kashiwazaki-next-gen-images' )
-				: __( 'wp-config.php で、cavif を使わない設定になっています。ここでは変更できません。', 'wp-plugin-kashiwazaki-next-gen-images' );
+				? __( 'サーバー側で指定済みのため、ここでは変更できません。', 'wp-plugin-kashiwazaki-next-gen-images' )
+				: __( 'サーバー側で ctkimg を使わない設定になっています。', 'wp-plugin-kashiwazaki-next-gen-images' );
 		} elseif ( ! $allowed ) {
 			$lines[] = __( 'この欄を変更できるのは、プラグインをインストールできる管理者だけです。', 'wp-plugin-kashiwazaki-next-gen-images' );
 		}
@@ -613,14 +718,17 @@ final class Kashiwazaki_Next_Gen_Images_Admin {
 			// 動作確認（試しの変換）の結果まで見て、使えるかどうかを出す。
 			$info  = Kashiwazaki_Next_Gen_Images_Engine::library_info();
 			$tests = Kashiwazaki_Next_Gen_Images_Engine::test_results();
-			$note  = self::cavif_note( $info, $tests );
-			if ( ! empty( $info['cavif_usable'] ) && ! empty( $tests['cavif']['avif'] ) ) {
-				$state = '<span class="kashiwazaki-next-gen-images-badge kashiwazaki-next-gen-images-badge-ok">' . esc_html__( '使えます', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</span> ' . esc_html( $note );
+			$note  = self::ctkimg_note( $info, $tests );
+			$webp  = ! empty( $tests['ctkimg']['webp'] );
+			$avif  = ! empty( $tests['ctkimg']['avif'] );
+			if ( $info['ctkimg_usable'] && ( $webp || $avif ) ) {
+				$label = $webp && $avif ? __( 'WebP・AVIF 利用可', 'wp-plugin-kashiwazaki-next-gen-images' ) : ( $webp ? __( 'WebP のみ利用可', 'wp-plugin-kashiwazaki-next-gen-images' ) : __( 'AVIF のみ利用可', 'wp-plugin-kashiwazaki-next-gen-images' ) );
+				$state = '<span class="kashiwazaki-next-gen-images-badge kashiwazaki-next-gen-images-badge-ok">' . esc_html( $label ) . '</span> ' . esc_html( $note );
 			} else {
 				$state = '<span class="kashiwazaki-next-gen-images-badge kashiwazaki-next-gen-images-badge-ng">' . esc_html__( '使えません', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</span> ' . esc_html( preg_replace( '/^使えません[:：。]\s*/u', '', $note ) );
 			}
 		} elseif ( ! $locked && $allowed ) {
-			$lines[] = __( '空欄のときは、cavif を使いません。', 'wp-plugin-kashiwazaki-next-gen-images' );
+			$lines[] = __( 'URL やパソコンの保存先ではなく、サーバー上の場所を入力します。空欄なら ctkimg は動きません。', 'wp-plugin-kashiwazaki-next-gen-images' );
 		}
 
 		if ( '' !== $state ) {
@@ -632,33 +740,37 @@ final class Kashiwazaki_Next_Gen_Images_Admin {
 	}
 
 	/**
-	 * 診断タブに出す、cavif（外部の AVIF 変換プログラム）の状態の説明。
+	 * 診断タブに出す、ctkimg（外部の WebP・AVIF 変換プログラム）の状態の説明。
 	 *
 	 * @param array $info  Engine::library_info() の結果。
 	 * @param array $tests Engine::test_results() の結果。
 	 * @return string
 	 */
-	private static function cavif_note( array $info, array $tests ) {
-		if ( empty( $info['cavif_configured'] ) ) {
-			return __( '未設定（GD・Imagick で AVIF を作れないサーバー向けの、追加の手段です）', 'wp-plugin-kashiwazaki-next-gen-images' );
+	private static function ctkimg_note( array $info, array $tests ) {
+		if ( empty( $info['ctkimg_configured'] ) ) {
+			return __( '未設定（WebP・AVIF 用の外部プログラムです）', 'wp-plugin-kashiwazaki-next-gen-images' );
 		}
-		if ( ! empty( $info['cavif_usable'] ) ) {
-			if ( empty( $tests['cavif']['avif'] ) ) {
-				return __( '場所は指定されていますが、試しの変換に失敗しました。指定したファイルが cavif かどうかを確認してください。', 'wp-plugin-kashiwazaki-next-gen-images' );
+		if ( ! empty( $info['ctkimg_usable'] ) ) {
+			if ( empty( $tests['ctkimg']['webp'] ) && empty( $tests['ctkimg']['avif'] ) ) {
+				return __( '試しの変換に失敗しました。サーバーの OS・CPU に合うファイルか、作業用フォルダで書き込みとハードリンクが許可されているかを確認してください。', 'wp-plugin-kashiwazaki-next-gen-images' );
 			}
-			return ( isset( $info['cavif_version'] ) && '' !== $info['cavif_version'] ) ? $info['cavif_version'] : __( '設定済み', 'wp-plugin-kashiwazaki-next-gen-images' );
+			return ( isset( $info['ctkimg_version'] ) && '' !== $info['ctkimg_version'] ) ? $info['ctkimg_version'] : __( '設定済み', 'wp-plugin-kashiwazaki-next-gen-images' );
 		}
+		return self::ctkimg_error( $info['ctkimg_reason'] );
+	}
+
+	/** 場所の入力前と入力後で同じ対処方法を案内する。 */
+	private static function ctkimg_error( $reason ) {
 		$reasons = array(
-			'not_absolute'       => __( '使えません: 場所は「/」から始まる絶対パスで指定してください。', 'wp-plugin-kashiwazaki-next-gen-images' ),
+			'not_absolute'       => __( '使えません: 場所はサーバー上の絶対パスで指定してください。', 'wp-plugin-kashiwazaki-next-gen-images' ),
 			'php'                => __( '使えません: PHP 7.4 以上が必要です。', 'wp-plugin-kashiwazaki-next-gen-images' ),
 			'not_found'          => __( '使えません: 指定した場所にファイルがありません。', 'wp-plugin-kashiwazaki-next-gen-images' ),
-			'not_cavif_name'     => __( '使えません: ファイル名が「cavif」で始まるファイルを指定してください。', 'wp-plugin-kashiwazaki-next-gen-images' ),
+			'not_ctkimg_name'     => __( '使えません: ファイル名が「ctkimg」で始まるファイルを指定してください。', 'wp-plugin-kashiwazaki-next-gen-images' ),
 			'not_executable'     => __( '使えません: ファイルを実行できません。実行権限を確認してください。', 'wp-plugin-kashiwazaki-next-gen-images' ),
 			'unsafe_permissions' => __( '使えません: 所有者以外が書き換えられる状態です。ファイルと、それを置いたフォルダの権限を 755 か 700 にしてください。', 'wp-plugin-kashiwazaki-next-gen-images' ),
-			'proc_open'          => __( '使えません: このサーバーの PHP では、外部プログラムを実行できません（proc_open が無効）。', 'wp-plugin-kashiwazaki-next-gen-images' ),
-			'gd_missing'         => __( '使えません: 画像の読み込みに GD が必要です。', 'wp-plugin-kashiwazaki-next-gen-images' ),
+			'proc_open'          => __( 'ctkimg を使うには、PHP で外部プログラムを起動・管理する機能が必要です。このサーバーでは一部または全部が無効です。', 'wp-plugin-kashiwazaki-next-gen-images' ),
+			'gd_missing'         => __( 'ctkimg を使うには、画像の読み込みと PNG の書き出しに対応した GD が必要です。', 'wp-plugin-kashiwazaki-next-gen-images' ),
 		);
-		$reason  = isset( $info['cavif_reason'] ) ? (string) $info['cavif_reason'] : '';
 		return isset( $reasons[ $reason ] ) ? $reasons[ $reason ] : __( '使えません。', 'wp-plugin-kashiwazaki-next-gen-images' );
 	}
 
@@ -676,7 +788,9 @@ final class Kashiwazaki_Next_Gen_Images_Admin {
 		$state   = $job ? $job['state'] : 'none';
 
 		if ( empty( $formats ) ) {
-			echo '<div class="notice notice-error inline"><p>' . esc_html__( '変換できる形式がありません。「設定」タブで形式を有効にするか、「診断」タブでサーバーの対応状況を確認してください。', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</p></div>';
+			$url = admin_url( 'admin.php?page=' . KASHIWAZAKI_NEXT_GEN_IMAGES_SLUG );
+			echo '<div class="notice notice-error inline"><p>' . esc_html__( '変換できる形式がありません。「設定」で使いたい形式をオンにし、「診断」で作れる形式を確認してください。', 'wp-plugin-kashiwazaki-next-gen-images' ) . ' ';
+			echo '<a href="' . esc_url( $url ) . '">' . esc_html__( '設定', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</a> · <a href="' . esc_url( add_query_arg( 'tab', 'status', $url ) ) . '">' . esc_html__( '診断', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</a> · <a href="' . esc_url( $url . '#kashiwazaki-next-gen-images-ctkimg' ) . '">' . esc_html__( 'ctkimg の入手と設定', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</a></p></div>';
 		}
 
 		// 既存の画像を一括変換。
@@ -758,14 +872,23 @@ final class Kashiwazaki_Next_Gen_Images_Admin {
 		echo '<table class="widefat striped kashiwazaki-next-gen-images-engines"><thead><tr><th>' . esc_html__( 'ライブラリ', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</th><th>WebP</th><th>AVIF</th><th>' . esc_html__( '備考', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</th></tr></thead><tbody>';
 		echo '<tr><td>GD</td><td>' . ( ! empty( $tests['gd']['webp'] ) ? $yes : $no ) . '</td><td>' . ( ! empty( $tests['gd']['avif'] ) ? $yes : $no ) . '</td><td>' . esc_html( $info['gd_loaded'] ? $info['gd_version'] : __( '未導入', 'wp-plugin-kashiwazaki-next-gen-images' ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<tr><td>Imagick</td><td>' . ( ! empty( $tests['imagick']['webp'] ) ? $yes : $no ) . '</td><td>' . ( ! empty( $tests['imagick']['avif'] ) ? $yes : $no ) . '</td><td>' . esc_html( $info['imagick_loaded'] ? $info['imagick_version'] : __( '未導入', 'wp-plugin-kashiwazaki-next-gen-images' ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		// cavif（外部プログラム）。書き出せるのは AVIF だけなので、WebP の欄は「対象外」。
-		$dash = '<span aria-hidden="true">—</span><span class="screen-reader-text">' . esc_html__( '対象外', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</span>';
-		echo '<tr><td>' . esc_html__( 'cavif（外部プログラム）', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</td><td>' . $dash . '</td><td>' . ( ! empty( $tests['cavif']['avif'] ) ? $yes : $no ) . '</td><td>' . esc_html( self::cavif_note( $info, $tests ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		$unavailable = $info['ctkimg_configured'] ? $no : '—';
+		echo '<tr><td>' . esc_html__( 'ctkimg（外部プログラム）', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</td><td>' . ( ! empty( $tests['ctkimg']['webp'] ) ? $yes : $unavailable ) . '</td><td>' . ( ! empty( $tests['ctkimg']['avif'] ) ? $yes : $unavailable ) . '</td><td>' . esc_html( self::ctkimg_note( $info, $tests ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '</tbody></table>';
-		echo '<p class="description">' . esc_html__( '「利用可」は、実際に小さな画像を書き出せたことを確認した結果です（ライブラリが入っているだけでは「利用可」になりません）。', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</p>';
-		if ( empty( $support['avif'] ) ) {
-			echo '<p class="description">' . esc_html__( 'AVIF が利用不可でも、WebP だけで動作します。AVIF を作るには、PHP 8.1 以上かつ libavif 対応の GD、AVIF 対応の Imagick、外部プログラムの cavif のどれかが必要です。', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</p>';
+		echo '<p class="description">' . esc_html__( '「○ 利用可」は小さな画像を実際に作れたという意味です。「—」は未設定です。ファイルや権限を直したら「動作確認をやり直す」を押してください。', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</p>';
+		foreach ( array( 'webp' => 'WebP', 'avif' => 'AVIF' ) as $format => $name ) {
+			$order = self::engine_summary( Kashiwazaki_Next_Gen_Images_Engine::engines_for( $format ) );
+			if ( ! Kashiwazaki_Next_Gen_Images_Settings::get( 'enable_' . $format ) ) {
+				$order = __( '「変換する形式」でオフになっています。', 'wp-plugin-kashiwazaki-next-gen-images' );
+			} elseif ( '' === $order ) {
+				$order = __( '現在は作れません。', 'wp-plugin-kashiwazaki-next-gen-images' );
+			}
+			echo '<p><strong>' . esc_html( $name ) . '</strong>　' . esc_html( $order ) . '</p>';
 		}
+		if ( Kashiwazaki_Next_Gen_Images_Settings::get( 'png_lossless' ) ) {
+			echo '<p class="description">' . esc_html__( '「PNG・GIF は劣化なしで変換」がオンのため、PNG・GIF では AVIF を作らず、劣化なしの WebP に対応する Imagick または GD を使います。', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</p>';
+		}
+		self::render_ctkimg_entry( $support, $info['ctkimg_configured'], true );
 		echo '<p><button type="button" class="button" id="kashiwazaki-next-gen-images-engine-test">' . esc_html__( '動作確認をやり直す', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</button> <span id="kashiwazaki-next-gen-images-engine-test-result"></span></p>';
 		echo '</div>';
 

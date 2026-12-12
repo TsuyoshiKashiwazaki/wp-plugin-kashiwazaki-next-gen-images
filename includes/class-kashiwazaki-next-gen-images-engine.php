@@ -18,18 +18,17 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Kashiwazaki_Next_Gen_Images_Engine {
 
-	const TEST_TRANSIENT = 'kashiwazaki_next_gen_images_engine_test_';
+	const TEST_TRANSIENT = 'kashiwazaki_next_gen_images_engine_test_2_';
 
 	/**
-	 * cavif（外部の AVIF 変換プログラム）の場所を指定する定数の名前。wp-config.php で定義する
-	 * （定義が無ければ、設定画面の「cavif の場所」を使う。定義があれば、設定画面の値より優先する）。
+	 * ctkimg（外部の WebP・AVIF 変換プログラム）の場所を指定する定数の名前。wp-config.php で定義する
+	 * （定義が無ければ、設定画面の「ctkimg の場所」を使う。定義があれば、設定画面の値より優先する）。
 	 *
-	 * GD も Imagick も AVIF を書き出せないサーバーで、AVIF を作るための追加の手段。
-	 * ふだんは設定画面で場所を入力する（入力できるのは、プラグインをインストールできる人だけ。Settings::can_set_cavif_path）。
+	 * ふだんは設定画面で場所を入力する（入力できるのは、プラグインをインストールできる人だけ。Settings::can_set_ctkimg_path）。
 	 * この定数は、場所をサーバーのファイルで固定したいとき（設定画面から変えられないようにしたいとき）に使う。
-	 * 空文字や false を定義すると、設定画面に場所が保存されていても、cavif を使わない。
+	 * 空文字や false を定義すると、設定画面に場所が保存されていても、ctkimg を使わない。
 	 */
-	const CAVIF_CONSTANT = 'KASHIWAZAKI_NEXT_GEN_IMAGES_CAVIF';
+	const CTKIMG_CONSTANT = 'KASHIWAZAKI_NEXT_GEN_IMAGES_CTKIMG';
 
 	/**
 	 * 変換元として扱う MIME タイプ。
@@ -48,6 +47,11 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 	 */
 	private static $tmp_files = array();
 
+	const CTKIMG_TEMP_FILE = '/^\.ctkimg-[0-9a-f]{16}\.tmp$/D';
+	const CTKIMG_WORK_DIR  = '/^\.kngi-ctkimg-[0-9a-f]{32}$/D';
+
+	private static $ctkimg_dirs = array();
+
 	/**
 	 * 終了時の掃除を登録済みか。
 	 *
@@ -56,16 +60,16 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 	private static $shutdown_registered = false;
 
 	/**
-	 * いま動いている外部プログラム（cavif）。PHP が途中で終わったとき、終了時の掃除で止めるため。
+	 * いま動いている外部プログラム（ctkimg）。PHP が途中で終わったとき、終了時の掃除で止めるため。
 	 *
 	 * @var resource|null
 	 */
 	private static $running = null;
 
 	/**
-	 * cavif を起動するのに、締め切りまで最低限残っているべき秒数。これより少なければ起動しない。
+	 * ctkimg を起動するのに、締め切りまで最低限残っているべき秒数。これより少なければ起動しない。
 	 */
-	const CAVIF_MIN_WAIT = 2.0;
+	const CTKIMG_MIN_WAIT = 2.0;
 
 	/**
 	 * 動作確認の結果を保存するキー。
@@ -87,13 +91,13 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 				$sig .= '|imagick-error';
 			}
 		}
-		// cavif の場所が指定されているときだけ、その状態も特徴に含める（指定が無いサイトでは、これまでと同じキーのまま）。
+		// ctkimg の場所が指定されているときだけ、その状態も特徴に含める（指定が無いサイトでは、これまでと同じキーのまま）。
 		// 場所の指定・プログラムの差し替え・権限の変更があれば、別のキーになり、動作確認をやり直す。
-		$cavif = self::cavif_status();
-		if ( $cavif['configured'] ) {
-			$sig .= '|cavif:' . $cavif['path'] . ':' . $cavif['reason'];
-			if ( $cavif['usable'] ) {
-				$sig .= ':' . (int) @filesize( $cavif['path'] ) . ':' . (int) @filemtime( $cavif['path'] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		$ctkimg = self::ctkimg_status();
+		if ( $ctkimg['configured'] ) {
+			$sig .= '|ctkimg:' . $ctkimg['path'] . ':' . $ctkimg['reason'];
+			if ( $ctkimg['usable'] ) {
+				$sig .= ':' . (int) @filesize( $ctkimg['path'] ) . ':' . (int) @filemtime( $ctkimg['path'] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			}
 		}
 		return self::TEST_TRANSIENT . substr( md5( $sig ), 0, 12 );
@@ -161,9 +165,9 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 			'webp' => array(),
 			'avif' => array(),
 		);
-		// 並び順が、使う順番になる。cavif（外部プログラム）は、Imagick・GD の後ろ（どちらでも作れないときの手段）。
+		// 並び順が、使う順番になる。ctkimg（外部プログラム）は、Imagick・GD の後ろ（どちらでも作れないときの手段）。
 		foreach ( array( 'webp', 'avif' ) as $format ) {
-			foreach ( array( 'imagick', 'gd', 'cavif' ) as $engine ) {
+			foreach ( array( 'imagick', 'gd', 'ctkimg' ) as $engine ) {
 				if ( ! empty( $tests[ $engine ][ $format ] ) ) {
 					$support[ $format ][] = $engine;
 				}
@@ -197,7 +201,7 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 		$support = self::support();
 		$engines = isset( $support[ $format ] ) ? $support[ $format ] : array();
 		$pref    = Kashiwazaki_Next_Gen_Images_Settings::get( 'engine_preference' );
-		if ( in_array( $pref, array( 'gd', 'imagick', 'cavif' ), true ) && in_array( $pref, $engines, true ) ) {
+		if ( in_array( $pref, array( 'gd', 'imagick', 'ctkimg' ), true ) && in_array( $pref, $engines, true ) ) {
 			// 優先指定したエンジンを先頭にする。もう片方は失敗したときの予備として残す。
 			$engines = array_merge( array( $pref ), array_diff( $engines, array( $pref ) ) );
 		}
@@ -236,11 +240,11 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 			'gd_webp'         => false,
 			'gd_avif'         => false,
 		);
-		$cavif                    = self::cavif_status();
-		$info['cavif_configured'] = $cavif['configured'];
-		$info['cavif_usable']     = $cavif['usable'];
-		$info['cavif_reason']     = $cavif['reason'];
-		$info['cavif_version']    = $cavif['usable'] ? self::cavif_version() : '';
+		$ctkimg                    = self::ctkimg_status();
+		$info['ctkimg_configured'] = $ctkimg['configured'];
+		$info['ctkimg_usable']     = $ctkimg['usable'];
+		$info['ctkimg_reason']     = $ctkimg['reason'];
+		$info['ctkimg_version']    = $ctkimg['usable'] ? self::ctkimg_version() : '';
 		if ( $info['imagick_loaded'] ) {
 			try {
 				$formats                 = Imagick::queryFormats();
@@ -276,8 +280,8 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 				'webp' => false,
 				'avif' => false,
 			),
-			'cavif'   => array(
-				'webp' => false, // cavif が書き出せるのは AVIF だけ。
+			'ctkimg'   => array(
+				'webp' => false,
 				'avif' => false,
 			),
 		);
@@ -298,15 +302,12 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 			return $results;
 		}
 
-		// cavif は、場所が指定されていて使える状態のときだけ試す（指定が無いサイトでは、外部プログラムを一切起動しない）。
-		$cavif   = self::cavif_status();
-		$engines = $cavif['usable'] ? array( 'imagick', 'gd', 'cavif' ) : array( 'imagick', 'gd' );
+		// ctkimg は、場所が指定されていて使える状態のときだけ試す（指定が無いサイトでは、外部プログラムを一切起動しない）。
+		$ctkimg   = self::ctkimg_status();
+		$engines = $ctkimg['usable'] ? array( 'imagick', 'gd', 'ctkimg' ) : array( 'imagick', 'gd' );
 
 		foreach ( $engines as $engine ) {
 			foreach ( array( 'webp', 'avif' ) as $format ) {
-				if ( 'cavif' === $engine && 'avif' !== $format ) {
-					continue;
-				}
 				$dest = $src . '.' . $format . '.tmp';
 				self::register_tmp( $dest );
 				try {
@@ -317,8 +318,8 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 					);
 					if ( 'imagick' === $engine ) {
 						$res = self::encode_imagick( $src, 'image/png', $dest, $format, $opts );
-					} elseif ( 'cavif' === $engine ) {
-						$res = self::encode_cavif( $src, 'image/png', $dest, $format, $opts, $size );
+					} elseif ( 'ctkimg' === $engine ) {
+						$res = self::encode_ctkimg( $src, 'image/png', $dest, $format, $opts, $size );
 					} else {
 						$res = self::encode_gd( $src, 'image/png', $dest, $format, $opts, $size );
 					}
@@ -371,8 +372,8 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 			try {
 				if ( 'imagick' === $engine ) {
 					$result = self::encode_imagick( $src, $mime, $dest, $format, $opts );
-				} elseif ( 'cavif' === $engine ) {
-					$result = self::encode_cavif( $src, $mime, $dest, $format, $opts, $size );
+				} elseif ( 'ctkimg' === $engine ) {
+					$result = self::encode_ctkimg( $src, $mime, $dest, $format, $opts, $size );
 				} else {
 					$result = self::encode_gd( $src, $mime, $dest, $format, $opts, $size );
 				}
@@ -1036,7 +1037,7 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 	/**
 	 * 画像を GD で読み込み、真のカラー・透明つき・EXIF の向きを反映した形にそろえる。
 	 *
-	 * GD で書き出すとき（encode_gd）と、cavif に渡す画像を作るとき（encode_cavif）の両方で使う。
+	 * GD で書き出すとき（encode_gd）と、ctkimg に渡す画像を作るとき（encode_ctkimg）の両方で使う。
 	 * GD では色や向きを保てない画像（CMYK・sRGB 以外の色設定・向きを確かめ切れないもの）は読み込まず、理由を返す。
 	 *
 	 * @param string $src  元ファイル。
@@ -1321,15 +1322,41 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 		return ! in_array( strtolower( $name ), $disabled, true );
 	}
 
+	/** 配布ファイルを選ぶための CPU 名。取得できない環境では空欄にする。 */
+	public static function server_cpu() {
+		return self::function_usable( 'php_uname' ) ? strtolower( php_uname( 'm' ) ) : '';
+	}
+
 	/**
-	 * cavif（外部の AVIF 変換プログラム）を使える状態か調べる。プログラムは起動しない（ファイルと PHP の機能を見るだけ）。
+	 * 場所を入力する前にも確認できる PHP の条件。実行ファイルの検査とは分けて扱う。
+	 *
+	 * @return string 満たしていない条件。該当がなければ空文字。
+	 */
+	public static function ctkimg_requirement_error() {
+		// シェルを通さず proc_open に配列を渡せるのは PHP 7.4 から。
+		if ( PHP_VERSION_ID < 70400 ) {
+			return 'php';
+		}
+		foreach ( array( 'proc_open', 'proc_get_status', 'proc_terminate', 'proc_close' ) as $fn ) {
+			if ( ! self::function_usable( $fn ) ) {
+				return 'proc_open';
+			}
+		}
+		if ( ! self::function_usable( 'imagecreatetruecolor' ) || ! self::function_usable( 'imagepng' ) ) {
+			return 'gd_missing';
+		}
+		return '';
+	}
+
+	/**
+	 * ctkimg（外部の WebP・AVIF 変換プログラム）を使える状態か調べる。プログラムは起動しない（ファイルと PHP の機能を見るだけ）。
 	 *
 	 * 場所の指定は 2 通り。wp-config.php の定数があれば、それだけを使う（設定画面の値は見ない。定数が空や false なら「使わない」）。
-	 * 定数が無ければ、設定画面の「cavif の場所」の値を使う。
+	 * 定数が無ければ、設定画面の「ctkimg の場所」の値を使う。
 	 *
 	 * @return array configured(bool 場所が指定されているか)・usable(bool 使えるか)・path(string 実際の場所)・reason(string 使えない理由の符号。使えるときは空文字)・source(string 指定の出どころ。constant|setting。未指定は空文字)。
 	 */
-	public static function cavif_status() {
+	public static function ctkimg_status() {
 		$out = array(
 			'configured' => false,
 			'usable'     => false,
@@ -1337,11 +1364,11 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 			'reason'     => 'not_configured',
 			'source'     => '',
 		);
-		if ( defined( self::CAVIF_CONSTANT ) ) {
-			$path   = constant( self::CAVIF_CONSTANT );
+		if ( defined( self::CTKIMG_CONSTANT ) ) {
+			$path   = constant( self::CTKIMG_CONSTANT );
 			$source = 'constant';
 		} else {
-			$path   = Kashiwazaki_Next_Gen_Images_Settings::get( 'cavif_path' );
+			$path   = Kashiwazaki_Next_Gen_Images_Settings::get( 'ctkimg_path' );
 			$source = 'setting';
 		}
 		if ( ! is_string( $path ) || '' === $path ) {
@@ -1358,11 +1385,6 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 			$out['reason'] = 'not_absolute';
 			return $out;
 		}
-		// シェルを通さずに起動する方法（proc_open に配列を渡す）は PHP 7.4 から。
-		if ( PHP_VERSION_ID < 70400 ) {
-			$out['reason'] = 'php';
-			return $out;
-		}
 
 		clearstatcache( true, $path );
 		$real = realpath( $path );
@@ -1371,11 +1393,11 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 			return $out;
 		}
 		$out['path'] = $real;
-		// 設定画面で指定した場所は、ファイル名が「cavif」で始まるものだけを受け付ける
+		// 設定画面で指定した場所は、ファイル名が「ctkimg」で始まるものだけを受け付ける
 		// （保存された値を書き換えられても、別の名前のプログラムを動かさないため）。シンボリックリンクは、リンク先の名前で確かめる。
 		// wp-config.php での指定には、この制限は無い（これまでと同じ）。
-		if ( 'setting' === $source && 1 !== preg_match( '/^cavif[A-Za-z0-9._-]*$/i', basename( $real ) ) ) {
-			$out['reason'] = 'not_cavif_name';
+		if ( 'setting' === $source && 1 !== preg_match( '/^ctkimg[A-Za-z0-9._-]*$/i', basename( $real ) ) ) {
+			$out['reason'] = 'not_ctkimg_name';
 			return $out;
 		}
 		if ( ! is_executable( $real ) ) {
@@ -1392,93 +1414,63 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 				return $out;
 			}
 		}
-		foreach ( array( 'proc_open', 'proc_get_status', 'proc_terminate', 'proc_close' ) as $fn ) {
-			if ( ! self::function_usable( $fn ) ) {
-				$out['reason'] = 'proc_open';
-				return $out;
-			}
-		}
-		// cavif に渡す画像は、GD で読み込んで用意する。
-		if ( ! function_exists( 'imagecreatetruecolor' ) || ! function_exists( 'imagepng' ) ) {
-			$out['reason'] = 'gd_missing';
-			return $out;
-		}
-
-		$out['usable'] = true;
-		$out['reason'] = '';
+		$out['reason'] = self::ctkimg_requirement_error();
+		$out['usable'] = '' === $out['reason'];
 		return $out;
 	}
 
 	/**
-	 * cavif に渡す環境変数。cavif が作るスレッドの数を絞る。
-	 *
-	 * cavif は、並列処理のライブラリ（Rayon）の既定に従って、起動時に「サーバーの CPU の数だけ」スレッドを作る。
-	 * 「--threads」は変換に使う数を決めるだけで、この既定のスレッドは減らない
-	 * （128 コアのサーバーで実測: 「--threads 2」だけでは 131 本、RAYON_NUM_THREADS=2 を足すと 5 本。変換の結果と速さは同じ）。
-	 * スレッドは、サーバーが利用者ごとに数えるプロセスの数に含まれる。多いと、同じアカウントの CGI のプログラムが、
-	 * 変換のあいだ起動できなくなる（プロセス数の上限）。
-	 * Rayon の公式ドキュメント（ThreadPoolBuilder::num_threads）: 既定の数は「RAYON_NUM_THREADS 環境変数（あれば）、
-	 * 無ければ論理 CPU の数」で決まる。
-	 *
-	 * @param int $threads 使う数。
-	 * @return string[]
-	 */
-	private static function cavif_env( $threads ) {
-		return array( 'RAYON_NUM_THREADS' => (string) max( 1, (int) $threads ) );
-	}
-
-	/**
-	 * cavif のバージョン表示（診断画面用）。プログラムを起動する。使えないとき・読み取れないときは空文字。
+	 * ctkimg のバージョン表示（診断画面用）。プログラムを起動する。使えないとき・読み取れないときは空文字。
 	 *
 	 * @return string
 	 */
-	public static function cavif_version() {
-		$status = self::cavif_status();
+	public static function ctkimg_version() {
+		$status = self::ctkimg_status();
 		if ( ! $status['usable'] ) {
 			return '';
 		}
-		$run = self::run_process( array( $status['path'], '--version' ), 5.0, self::cavif_env( 1 ) );
+		$run = self::run_process( array( $status['path'], '--version' ), 5.0 );
 		if ( is_wp_error( $run ) || $run['timed_out'] || 0 !== $run['code'] ) {
 			return '';
 		}
-		// 「cavif-rs 1.8.0」の形だけを表示に使う（別のプログラムの出力を、そのまま画面に出さない）。
+		// 「ctkimg 1.0.0」の形だけを表示に使う（別のプログラムの出力を、そのまま画面に出さない）。
 		$line = self::process_message( $run['output'] );
-		return ( 1 === preg_match( '/^cavif[A-Za-z0-9_\-]* [0-9][A-Za-z0-9.\-]{0,20}$/', $line ) ) ? $line : '';
+		return ( 1 === preg_match( '/^ctkimg [0-9][A-Za-z0-9.\-]{0,20}$/', $line ) ) ? $line : '';
 	}
 
 	/**
-	 * cavif（外部プログラム）で AVIF に変換する。
+	 * ctkimg（外部プログラム）で WebP または AVIF に変換する。
 	 *
 	 * 画像の読み込みと、色・向きの確認は、GD と同じ手順で行う（gd_load_normalized）。
-	 * そうして用意した画像を、劣化のない PNG の中間ファイルにして cavif に渡す。
-	 * cavif には元のファイルを直接渡さないので、元のファイル名や中身の細かな違いが、プログラムの動きに影響しない。
+	 * そうして用意した画像を、劣化のない PNG の中間ファイルにして ctkimg に渡す。
+	 * ctkimg には元のファイルを直接渡さないので、元のファイル名や中身の細かな違いが、プログラムの動きに影響しない。
 	 *
 	 * @param string $src    元ファイル。
 	 * @param string $mime   MIME。
 	 * @param string $dest   書き出し先。
-	 * @param string $format avif だけ。
+	 * @param string $format webp|avif。
 	 * @param array  $opts   オプション。
 	 * @param mixed  $size   getimagesize の結果。
 	 * @return array|WP_Error
 	 */
-	private static function encode_cavif( $src, $mime, $dest, $format, array $opts, $size ) {
-		if ( 'avif' !== $format ) {
-			return new WP_Error( 'unsupported', 'cavif writes avif only' );
+	private static function encode_ctkimg( $src, $mime, $dest, $format, array $opts, $size ) {
+		if ( 'webp' === $format && ! empty( $opts['lossless'] ) ) {
+			return new WP_Error( 'lossless_unavailable', 'ctkimg cannot write lossless webp' );
 		}
-		$status = self::cavif_status();
+		$status = self::ctkimg_status();
 		if ( ! $status['usable'] ) {
-			return new WP_Error( 'unsupported', 'cavif is not available (' . $status['reason'] . ')' );
+			return new WP_Error( 'unsupported', 'ctkimg is not available (' . $status['reason'] . ')' );
 		}
 		// 書き出し先は絶対パスだけ（「-」で始まる文字列が、プログラムの指定として読まれないようにする）。
 		if ( ! is_string( $dest ) || '' === $dest || ( '/' !== $dest[0] && 1 !== preg_match( '#^[A-Za-z]:[\\\\/]#', $dest ) ) ) {
-			return new WP_Error( 'engine_error', 'cavif: destination must be an absolute path' );
+			return new WP_Error( 'engine_error', 'ctkimg: destination must be an absolute path' );
 		}
 
 		// 変換の締め切り（microtime の絶対時刻。0 か無ければ締め切りなし）。呼び出し元がこの組で締め切りを守るときだけ渡す。
-		// 残りが少なければ cavif を起動しない（起動しても締め切りまでに終わらず、締め切りを越えて待つことになる）。
+		// 残りが少なければ ctkimg を起動しない（起動しても締め切りまでに終わらず、締め切りを越えて待つことになる）。
 		$deadline = isset( $opts['deadline'] ) ? (float) $opts['deadline'] : 0.0;
-		if ( $deadline > 0 && ( $deadline - microtime( true ) ) < self::CAVIF_MIN_WAIT ) {
-			return new WP_Error( 'time_up', 'cavif: not started (deadline)' );
+		if ( $deadline > 0 && ( $deadline - microtime( true ) ) < self::CTKIMG_MIN_WAIT ) {
+			return new WP_Error( 'time_up', 'ctkimg: not started (deadline)' );
 		}
 
 		$img = self::gd_load_normalized( $src, $mime, $size );
@@ -1488,74 +1480,53 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 		$out_w = imagesx( $img );
 		$out_h = imagesy( $img );
 
-		// cavif に渡す中間ファイル。書き出し先と同じフォルダに、一時ファイルの名前で置く（別の場所に画像の写しを作らない）。
-		$png = self::sibling_tmp( $dest );
-		self::register_tmp( $png );
-		$ok = imagepng( $img, $png, 1 ); // 圧縮は最小限（すぐ消す中間ファイルなので、大きさより速さを優先する）。
-		imagedestroy( $img );
-		if ( ! $ok ) {
-			self::remove_tmp( $png );
-			return new WP_Error( 'engine_error', 'cavif: could not write the intermediate image' );
+		// ctkimg は出力と同じ場所に独自の一時ファイルを作る。並行する変換とは共有しない。
+		$dir = dirname( $dest ) . '/.kngi-ctkimg-' . bin2hex( random_bytes( 16 ) );
+		if ( ! @mkdir( $dir, 0700 ) ) {
+			imagedestroy( $img );
+			return new WP_Error( 'engine_error', 'ctkimg: could not create a working directory' );
 		}
-
-		$quality = max( 1, min( 100, isset( $opts['quality'] ) ? (int) $opts['quality'] : 60 ) );
-		// 使う CPU の数。cavif の既定は「サーバーの CPU の数だけ」で、共用サーバーでは他の利用者の迷惑になるので、少なく絞る。
-		// 「--threads」だけでは、変換に使う数は減るが、cavif が起動時に作るスレッドは CPU の数だけ残る（cavif_env の説明）。両方で絞る。
-		$threads = max( 1, min( 64, (int) apply_filters( 'kashiwazaki_next_gen_images_cavif_threads', 2 ) ) );
-		// 速さ（1 = 遅いが小さい 〜 10 = 速いが粗い）。共用サーバーの時間制限に合わせて、既定（4）より少し速めにする。
-		$speed = max( 1, min( 10, (int) apply_filters( 'kashiwazaki_next_gen_images_cavif_speed', 6 ) ) );
-		// 1 枚にかけてよい秒数。超えたら止めて、失敗として扱う（止まったままのプログラムを残さない）。
-		// 画面からの処理は、サーバーが応答を待つ時間に収まるよう短めに。コマンドライン（WP-CLI）には待ち時間の制限が無いので長めにする。
-		$timeout = max( 1.0, min( 600.0, (float) apply_filters( 'kashiwazaki_next_gen_images_cavif_timeout', ( 'cli' === PHP_SAPI ) ? 300 : 60 ) ) );
-		// 締め切りがあれば、待つのは締め切りまで（中間ファイルを作るのに使った時間を引いて、もう一度確かめる）。
-		$cut_by_deadline = false;
-		if ( $deadline > 0 ) {
-			$left = $deadline - microtime( true );
-			if ( $left < self::CAVIF_MIN_WAIT ) {
-				self::remove_tmp( $png );
-				return new WP_Error( 'time_up', 'cavif: not started (deadline)' );
+		self::$ctkimg_dirs[ $dir ] = true;
+		self::ensure_shutdown();
+		try {
+			$png     = $dir . '/input.png';
+			$encoded = $dir . '/output.' . $format;
+			$ok      = imagepng( $img, $png, 1 );
+			imagedestroy( $img );
+			unset( $img );
+			if ( ! $ok ) {
+				return new WP_Error( 'engine_error', 'ctkimg: could not write the intermediate image' );
 			}
-			if ( $left < $timeout ) {
-				$timeout         = $left;
-				$cut_by_deadline = true;
-			}
-		}
 
-		$run = self::run_process(
-			array(
-				$status['path'],
-				'--overwrite',
-				'--threads',
-				(string) $threads,
-				'--quality',
-				(string) $quality,
-				'--speed',
-				(string) $speed,
-				'--depth',
-				'8', // GD・Imagick の出力と同じ 8 ビットにそろえる。
-				'-o',
-				$dest,
-				'--',
-				$png,
-			),
-			$timeout,
-			self::cavif_env( $threads )
-		);
-		self::remove_tmp( $png );
-
-		if ( is_wp_error( $run ) ) {
-			return new WP_Error( 'engine_error', 'cavif: ' . $run->get_error_message() );
-		}
-		if ( $run['timed_out'] ) {
-			// 締め切りで縮めた待ちで止めたなら、失敗ではなく時間切れ（続きの呼び出しで、もう一度試す）。
-			// 縮めていない待ち（1 枚の上限）で止めたなら、今までどおり失敗。
-			if ( $cut_by_deadline ) {
-				return new WP_Error( 'time_up', 'cavif: stopped at the deadline' );
+			$quality         = max( 1, min( 100, isset( $opts['quality'] ) ? (int) $opts['quality'] : 60 ) );
+			$timeout         = max( 1.0, min( 90.0, (float) apply_filters( 'kashiwazaki_next_gen_images_ctkimg_timeout', ( 'cli' === PHP_SAPI ) ? 90 : 60 ) ) );
+			$cut_by_deadline = false;
+			if ( $deadline > 0 ) {
+				$left = $deadline - microtime( true );
+				if ( $left < self::CTKIMG_MIN_WAIT ) {
+					return new WP_Error( 'time_up', 'ctkimg: not started (deadline)' );
+				}
+				if ( $left < $timeout ) {
+					$timeout         = $left;
+					$cut_by_deadline = true;
+				}
 			}
-			return new WP_Error( 'engine_error', 'cavif: timed out' );
-		}
-		if ( 0 !== $run['code'] ) {
-			return new WP_Error( 'engine_error', trim( 'cavif: exit code ' . $run['code'] . ' ' . self::process_message( $run['output'] ) ) );
+
+			$run = self::run_process( array( $status['path'], '--quality', (string) $quality, '--', $png, $encoded ), $timeout );
+			if ( is_wp_error( $run ) ) {
+				return $run;
+			}
+			if ( $run['timed_out'] ) {
+				return $cut_by_deadline ? new WP_Error( 'time_up', 'ctkimg: stopped at the deadline' ) : new WP_Error( 'engine_error', 'ctkimg: timed out' );
+			}
+			if ( 0 !== $run['code'] ) {
+				return new WP_Error( 'engine_error', trim( 'ctkimg: exit code ' . $run['code'] . ' ' . self::process_message( $run['output'] ) ) );
+			}
+			if ( ! self::copy_ctkimg_output( $encoded, $dest ) ) {
+				return new WP_Error( 'write_failed', 'ctkimg: could not save its output' );
+			}
+		} finally {
+			self::remove_ctkimg_dir( $dir );
 		}
 		return array(
 			'width'  => $out_w,
@@ -1563,24 +1534,49 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 		);
 	}
 
-	/**
-	 * 書き出し先と同じフォルダに置く、別の一時ファイルの名前を作る。
-	 *
-	 * @param string $dest 書き出し先（一時ファイル）。
-	 * @return string
-	 */
-	private static function sibling_tmp( $dest ) {
-		do {
-			$rand = wp_generate_password( 8, false );
-			// 変換の本体が決めた形「〜.(webp|avif).(8 文字).tmp」のときは、同じ形の別の名前にする。
-			// 途中で強制終了されて残っても、変換の本体の「古い一時ファイルの片付け」の対象になる。
-			if ( 1 === preg_match( '/^(.*\.(?:webp|avif))\.[A-Za-z0-9]{8}\.tmp$/s', $dest, $m ) ) {
-				$path = $m[1] . '.' . $rand . '.tmp';
-			} else {
-				$path = $dest . '.' . $rand . '.tmp';
+	private static function copy_ctkimg_output( $encoded, $dest ) {
+		clearstatcache( true, $encoded );
+		$size = is_file( $encoded ) ? filesize( $encoded ) : 0;
+		if ( ! $size || $size > 128 * 1024 * 1024 ) {
+			return false;
+		}
+		$in = @fopen( $encoded, 'rb' );
+		if ( false === $in ) {
+			return false;
+		}
+		// 新しく作ることで、ctkimg が出力に付けた Windows の非公開 ACL を引き継がない。
+		$out = @fopen( $dest, 'xb' );
+		if ( false === $out ) {
+			fclose( $in );
+			return false;
+		}
+		$copied = stream_copy_to_stream( $in, $out, $size );
+		$ok = fclose( $out );
+		fclose( $in );
+		return $ok && $copied === $size;
+	}
+
+	public static function is_ctkimg_work_file( $name ) {
+		return in_array( $name, array( 'input.png', 'output.webp', 'output.avif' ), true ) || preg_match( self::CTKIMG_TEMP_FILE, $name );
+	}
+
+	private static function remove_ctkimg_dir( $dir ) {
+		if ( ! isset( self::$ctkimg_dirs[ $dir ] ) || is_link( $dir ) || ! is_dir( $dir ) ) {
+			return;
+		}
+		$names = @scandir( $dir );
+		if ( false === $names ) {
+			return;
+		}
+		foreach ( $names as $name ) {
+			$file = $dir . '/' . $name;
+			if ( self::is_ctkimg_work_file( $name ) && ! is_link( $file ) && is_file( $file ) ) {
+				@unlink( $file );
 			}
-		} while ( $path === $dest || file_exists( $path ) );
-		return $path;
+		}
+		if ( @rmdir( $dir ) ) {
+			unset( self::$ctkimg_dirs[ $dir ] );
+		}
 	}
 
 	/**
@@ -1588,10 +1584,9 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 	 *
 	 * @param string[] $command 実行ファイルの絶対パスと、その引数。
 	 * @param float    $timeout 待つ秒数。
-	 * @param string[] $env     プログラムに渡す環境変数（名前 => 値）。Windows では渡さない（下の説明）。
 	 * @return array|WP_Error code(int 終了コード)・output(string 出力の先頭部分)・timed_out(bool 時間切れで止めたか)。起動できなかったときは WP_Error。
 	 */
-	private static function run_process( array $command, $timeout, array $env = array() ) {
+	private static function run_process( array $command, $timeout ) {
 		$windows = ( '\\' === DIRECTORY_SEPARATOR );
 		$null    = $windows ? 'NUL' : '/dev/null';
 		// Windows では、パイプを「待たずに読む」ことができないので、出力は読まずに捨てる。
@@ -1604,7 +1599,7 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 		// 配列で渡すと、シェルを通さずに直接起動される（PHP マニュアル proc_open: PHP 7.4.0 以降）。引数の区切りや引用の解釈が入らない。
 		// 環境変数は引き継がず、ここで決めたものだけを渡す（PHP マニュアル proc_open: env_vars に配列を渡すと、それがプログラムの環境変数になる）。
 		// Windows は、起動に必要な変数があるので、そのまま引き継ぐ（追加の環境変数は渡さない）。
-		$proc = @proc_open( $command, $spec, $pipes, null, $windows ? null : array_merge( $env, array( 'LC_ALL' => 'C' ) ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open
+		$proc = @proc_open( $command, $spec, $pipes, null, $windows ? null : array( 'LC_ALL' => 'C' ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open
 		if ( ! is_resource( $proc ) ) {
 			return new WP_Error( 'engine_error', 'could not start the program' );
 		}
@@ -1629,7 +1624,17 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 			}
 			if ( ( microtime( true ) - $start ) >= $timeout ) {
 				$timed_out = true;
-				proc_terminate( $proc, 9 ); // 強制終了（SIGKILL）。すぐに戻ってくるので、終わるのを下で待つ。
+				if ( ! $windows ) {
+					proc_terminate( $proc );
+					for ( $i = 0; $i < 5; $i++ ) {
+						usleep( 20000 );
+						$status = proc_get_status( $proc );
+						if ( empty( $status['running'] ) ) {
+							break 2;
+						}
+					}
+				}
+				proc_terminate( $proc, 9 );
 				for ( $i = 0; $i < 250; $i++ ) {
 					usleep( 20000 );
 					$status = proc_get_status( $proc );
@@ -1792,7 +1797,7 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 	 * @return void
 	 */
 	public static function cleanup_tmp() {
-		// 動いている外部プログラム（cavif）が残っていれば、先に止める（止めないと、消した一時ファイルを書き直したり、
+		// 動いている外部プログラム（ctkimg）が残っていれば、先に止める（止めないと、消した一時ファイルを書き直したり、
 		// PHP が終わった後も CPU を使い続けたりする）。止まったことを確かめてから一時ファイルを消す（最大 5 秒）。
 		// PHP が SIGTERM・SIGKILL で終わったときなどは、この関数自体が呼ばれない（PHP マニュアル register_shutdown_function）。
 		if ( is_resource( self::$running ) ) {
@@ -1806,6 +1811,9 @@ final class Kashiwazaki_Next_Gen_Images_Engine {
 				}
 				usleep( 20000 );
 			}
+		}
+		foreach ( array_keys( self::$ctkimg_dirs ) as $dir ) {
+			self::remove_ctkimg_dir( $dir );
 		}
 		foreach ( array_keys( self::$tmp_files ) as $path ) {
 			self::remove_tmp( $path );

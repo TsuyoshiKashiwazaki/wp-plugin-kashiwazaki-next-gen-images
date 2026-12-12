@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">Next-Gen Images</h2>
-            <span class="version">v1.0.2</span>
+            <span class="version">v1.0.3</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -23,7 +23,7 @@
             <li><a href="media.html">メディアライブラリ</a></li>
             <li><a href="delivery.html">サイトでの表示のしくみ</a></li>
             <li><a href="cli.html">コマンドでの操作</a></li>
-            <li><a href="cavif.html">cavif で AVIF を作る</a></li>
+            <li><a href="ctkimg.html">ctkimg で変換する</a></li>
             <li><a href="troubleshooting.html">トラブルシューティング</a></li>
         </ul>
     </nav>
@@ -57,7 +57,7 @@
 </section>
 
 <section><h2>この画面に出るメッセージ</h2>
-<table><thead><tr><th style="width:45%;">メッセージ</th><th>意味と対処</th></tr></thead><tbody><tr><td>変換できる形式がありません。…</td><td>設定で WebP・AVIF がどちらもオフか、サーバーがどちらも作れません。「設定」タブで形式をオンにするか、「診断」タブで対応状況を確認してください。このとき「一括変換を開始」は押せません</td></tr><tr><td>再開しました。／停止しました。</td><td>再開・停止が完了しました</td></tr><tr><td>ID ◯: 時間内に終わらなかったため、飛ばしました。</td><td>その画像の変換に時間がかかりすぎたため飛ばしました（失敗に数えます）。大きすぎる画像のことがあります</td></tr><tr><td>ID ◯: 消せなかった変換ファイルが ◯ 件あります（権限を確かめて、もう一度実行してください）。</td><td>ファイルを削除できませんでした。サーバーのフォルダの書き込み権限を確かめて、もう一度実行してください</td></tr><tr><td>対象の画像を探せませんでした（データベースの問い合わせが失敗しました）。一時停止しました。</td><td>データベースの一時的な不調です。しばらくしてから「続きから再開」を押してください</td></tr><tr><td>ID ◯: （ファイル名） → webp: 理由 (英語の説明)</td><td>再試行できる失敗の詳しい内容です。英語の説明は、メモリ不足・フォルダに書き込めない・空き容量不足などを表します</td></tr><tr><td>サーバーの応答が不正です（時間切れまたはメモリ不足の可能性）。…</td><td>サーバーが処理の途中で止まりました。自動で 3 回まで試し直してから表示します。しばらくしてからもう一度お試しください</td></tr></tbody></table>
+<table><thead><tr><th style="width:45%;">メッセージ</th><th>意味と対処</th></tr></thead><tbody><tr><td>変換できる形式がありません。…</td><td>設定で WebP・AVIF がどちらもオフか、サーバーがどちらも作れません。通知内の「設定」で形式をオンにし、「診断」で対応状況を確認します。足りない形式があれば「ctkimg の入手と設定」から <a href="ctkimg.html">追加の手順</a> に進めます。このとき「一括変換を開始」は押せません</td></tr><tr><td>再開しました。／停止しました。</td><td>再開・停止が完了しました</td></tr><tr><td>ID ◯: 時間内に終わらなかったため、飛ばしました。</td><td>その画像の変換に時間がかかりすぎたため飛ばしました（失敗に数えます）。大きすぎる画像のことがあります</td></tr><tr><td>ID ◯: 消せなかった変換ファイルが ◯ 件あります（権限を確かめて、もう一度実行してください）。</td><td>ファイルを削除できませんでした。サーバーのフォルダの書き込み権限を確かめて、もう一度実行してください</td></tr><tr><td>対象の画像を探せませんでした（データベースの問い合わせが失敗しました）。一時停止しました。</td><td>データベースの一時的な不調です。しばらくしてから「続きから再開」を押してください</td></tr><tr><td>ID ◯: （ファイル名） → webp: 理由 (英語の説明)</td><td>再試行できる失敗の詳しい内容です。英語の説明は、メモリ不足・フォルダに書き込めない・空き容量不足などを表します</td></tr><tr><td>サーバーの応答が不正です（時間切れまたはメモリ不足の可能性）。…</td><td>サーバーが処理の途中で止まりました。自動で 3 回まで試し直してから表示します。しばらくしてからもう一度お試しください</td></tr></tbody></table>
 </section>
 
         <nav class="page-nav">
@@ -66,7 +66,7 @@
         </nav>
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
-            <p>プラグイン: Kashiwazaki Next-Gen Images v1.0.2</p>
+            <p>プラグイン: Kashiwazaki Next-Gen Images v1.0.3</p>
         </footer>
     </main>
     <div class="lightbox"></div>

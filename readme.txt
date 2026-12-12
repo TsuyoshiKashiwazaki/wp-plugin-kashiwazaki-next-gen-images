@@ -4,11 +4,11 @@ Tags: webp, avif, image, performance, optimization
 Requires at least: 5.9
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WordPressの画像をWebP・AVIFなどの次世代画像フォーマットに変換し、サイトの画像を軽量化するプラグインです。
+元の画像を残して WebP・AVIF を作り、対応ブラウザに配信。GD・Imagick のほか、別配布の ctkimg に対応しています。
 
 == Description ==
 
@@ -22,8 +22,13 @@ Kashiwazaki Next-Gen Images は、メディアライブラリの画像（JPEG・
 * 表示は `<picture>` タグ方式です。AVIF → WebP → 元の画像の順に、ブラウザが使える最初のものを選びます。サーバー側の書き換えルール（.htaccess など）は不要で、ページキャッシュとも衝突しません。
 * 変換できない環境・画像でもサイトの表示は壊れません（その画像は元のまま表示されます）。
 * ライトボックスなど、画像を包み直す他のプラグインとも共存します（自動で対応）。
-* GD と Imagick の両方に対応。初期設定では外部コマンド（exec 等）を使わないので、レンタルサーバー（エックスサーバーなど）でそのまま動きます。
-* サーバーの PHP が AVIF を作れないときは、変換プログラムの cavif を追加して AVIF を作れます（任意。設定画面か wp-config.php で cavif の場所を指定したときだけ、そのプログラムを実行します）。
+* 初期設定では GD・Imagick を使います。ctkimg の場所を指定しない限り、外部プログラムは実行しません。
+
+= WebP または AVIF を作れないときは =
+
+「診断」で必要な形式を作れる場合、追加設定は不要です。GD で WebP しか作れないときは、同じサーバーで動く ctkimg で AVIF を補えます。画像は外部に送りません。
+
+[ctkimg 図解マニュアル](https://tsuyoshikashiwazaki.github.io/wp-plugin-kashiwazaki-next-gen-images/ctkimg.html) | [配布ページ](https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/tag/v1.0.0)
 
 = 安全のための仕組み =
 
@@ -48,22 +53,34 @@ Kashiwazaki Next-Gen Images は、メディアライブラリの画像（JPEG・
 == Installation ==
 
 1. このフォルダを `/wp-content/plugins/` に置き、プラグイン一覧から有効化します。
-2. 管理メニュー「Kashiwazaki Next-Gen Images」を開き、設定を確認します（初期設定のままで動作します）。
-3. 既存の画像は「一括変換」タブから変換します。
+2. 「診断」で WebP・AVIF のうち使いたい形式に「○ 利用可」があることを確認し、「設定」でその形式をオンにします。
+3. 必要に応じて、プラグイン一覧の「ctkimg の入手と設定」から下記の手順に進みます。
+4. 既存の画像は「一括変換」タブから変換します。
+
+= ctkimg の追加（任意） =
+
+パソコンではなく WordPress が動くサーバーの OS と CPU に合わせて選びます。
+
+* [Linux x86_64 用 ZIP](https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/download/v1.0.0/ctkimg-linux-x86_64.zip)
+* [Windows x64 用 ZIP](https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/download/v1.0.0/ctkimg-windows-x86_64.zip)
+* [macOS 13 以降・Apple Silicon 用 ZIP](https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/download/v1.0.0/ctkimg-macos-arm64.zip)（実機未確認、Developer ID 署名・公証なし）
+
+パソコンで解凍し、ファイルマネージャーか SFTP で `ctkimg`（Windows は `ctkimg.exe`）を公開フォルダの外に置きます。WordPress に ZIP をインストールする操作ではありません。Linux で PHP が所有者として動く場合は専用フォルダとファイルの権限を `700` にします。
+
+「詳細設定」→「ctkimg の場所」にサーバー上の絶対パスを入力して「変更を保存」を押し、「診断」の ctkimg 行で使いたい形式が「○ 利用可」か確かめます。場所を空欄に戻して保存すると、作成済みの画像を残して使用をやめられます。
 
 == Frequently Asked Questions ==
 
-= AVIF が「利用できません」と出ます =
-お使いのサーバーの PHP が AVIF の書き出しに対応していません（PHP 8.1 以上で libavif 対応の GD、または AVIF 対応の Imagick が必要です）。WebP だけで動作します。サーバーが対応すると、自動的に利用できるようになります。
+= SSH を使えないレンタルサーバーでも使えますか =
+ファイルの転送と実行権限の設定ができれば、SSH やビルドは不要です。ただし PHP の GD（入力と PNG 出力）、`proc_open`・`proc_get_status`・`proc_terminate`・`proc_close` と、作業用フォルダでの書き込み・ハードリンクが必要です。外部実行が禁止されている場合は GD・Imagick で作れる形式を使ってください。
 
-= サーバーの PHP が AVIF に対応していなくても、AVIF を作れますか =
-変換プログラムの cavif（https://github.com/kornelski/cavif-rs/releases）をサーバーの公開フォルダの外に置き、「設定」タブの「詳細設定」にある「cavif の場所」に、その場所（例: /home/アカウント名/bin/cavif）を入力して保存すると作れます。
+= ctkimg を設定しても AVIF が作られません =
+「診断」で AVIF 列と「変換を試す順番」を確認します。設定の「AVIF」がオフならオンにします。「自動」は Imagick → GD → ctkimg の順です。ctkimg を優先するときは「変換エンジン」で選んでください。「PNG・GIF は劣化なしで変換」がオンのときは PNG・GIF の AVIF を作りません。劣化なしの WebP には対応した GD または Imagick が必要です。
 
-ファイルと、それを置いたフォルダの権限は 755 か 700 にしてください。欄の下に「使えます」と表示され、「診断」タブで「cavif（外部プログラム）」の AVIF が「○ 利用可」になれば使えます。PHP から外部のプログラムを実行できないサーバーでは使えません。
+= 以前の外部変換の設定は使えますか =
+以前の cavif の場所は使いません。cavif を優先していた場合は「自動」に戻ります。ctkimg の場所を指定し直してください。設定を固定する場合は wp-config.php に次のように指定できます。
 
-場所を入力できるのは、プラグインをインストールできる管理者だけです。入力できるのは、名前が「cavif」で始まるファイルだけです。場所を設定画面から変えられないように固定したいときは、wp-config.php に次の 1 行を足す方法もあります（こちらが優先されます）。
-
-`define( 'KASHIWAZAKI_NEXT_GEN_IMAGES_CAVIF', '/home/アカウント名/bin/cavif' );`
+`define( 'KASHIWAZAKI_NEXT_GEN_IMAGES_CTKIMG', '/home/アカウント名/bin/ctkimg' );`
 
 = 配信テストで問題が出ました =
 サーバーが .webp / .avif を正しい種類で配信していません。「診断」タブの配信テストに出る「自動で直す」を押すと、プラグインが画像フォルダの .htaccess に種類の指定を書き足して直します（先にテスト用のフォルダで試し、うまくいかないときは何も変更しません）。
@@ -79,12 +96,18 @@ AddType image/avif .avif
 「一括変換」タブの「すべての変換済みファイルを削除」の「削除する」を使います。このプラグインが作ったファイルだけが削除され、元の画像は削除されません。
 
 = プラグインを削除したら変換ファイルはどうなりますか =
-初期設定では残ります（元の画像と設定の記録だけが対象で、サイトの表示には影響しません）。設定の「プラグイン削除時に変換ファイルも削除」をオンにすると、削除時に消えます。
+初期設定では変換ファイルは残り、プラグインの設定と変換の記録は削除されます。「プラグイン削除時に変換ファイルも削除」をオンにすると、このプラグインが作った WebP・AVIF も削除されます。どちらの場合も元の画像は削除されません。
 
 = WP-CLI で変換できますか =
 `wp kashiwazaki-next-gen-images convert`（全件）、`wp kashiwazaki-next-gen-images convert 12 34 --force`（指定した画像を作り直す）、`wp kashiwazaki-next-gen-images status`（状況）が使えます。
 
 == Changelog ==
+
+= 1.0.3 =
+* 外部変換プログラムを cavif から ctkimg に変更し、WebP と AVIF の両方に対応しました。GD・Imagick で必要な形式を作れる場合、ctkimg の追加は不要です。
+* プラグイン一覧の「ctkimg の入手と設定」から、サーバーに合った ZIP のダウンロードと設定手順に進めるようにしました。
+* ctkimg の未設定と変換失敗を区別し、WebP・AVIF のどちらを作れるかが分かるようにしました。
+* 外部変換を中断したときに一時ファイルが残る問題を修正しました。
 
 = 1.0.2 =
 * cavif で AVIF を作るとき、1 回の処理の締め切りを見ずに、1 枚の上限（既定 60 秒）まで待っていた問題を直しました。締め切りが近いときは締め切りまでで止めるか、次の回へ回します。締め切りで止めた分は失敗に数えず、次の回で続けて変換します。

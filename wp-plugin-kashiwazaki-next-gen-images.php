@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Kashiwazaki Next-Gen Images
  * Plugin URI: https://www.tsuyoshikashiwazaki.jp
- * Description: WordPressの画像をWebP・AVIFなどの次世代画像フォーマットに変換し、サイトの画像を軽量化するプラグインです。
- * Version: 1.0.2
+ * Description: 元の画像を残して WebP・AVIF を作り、対応ブラウザに配信します。GD・Imagick で作れない形式は、別途ダウンロードできる ctkimg で補えます。
+ * Version: 1.0.3
  * Author: 柏崎剛 (Tsuyoshi Kashiwazaki)
  * Author URI: https://www.tsuyoshikashiwazaki.jp/profile/
  * License: GPL-2.0-or-later
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KASHIWAZAKI_NEXT_GEN_IMAGES_VERSION', '1.0.2' );
+define( 'KASHIWAZAKI_NEXT_GEN_IMAGES_VERSION', '1.0.3' );
 define( 'KASHIWAZAKI_NEXT_GEN_IMAGES_FILE', __FILE__ );
 define( 'KASHIWAZAKI_NEXT_GEN_IMAGES_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KASHIWAZAKI_NEXT_GEN_IMAGES_URL', plugin_dir_url( __FILE__ ) );
@@ -62,15 +62,21 @@ function kashiwazaki_next_gen_images_deactivate() {
 register_deactivation_hook( __FILE__, 'kashiwazaki_next_gen_images_deactivate' );
 
 /**
- * プラグイン一覧に「設定」リンクを足す。
+ * プラグイン一覧から設定と ctkimg の導入手順に移動できるようにする。
  *
  * @param array $links 既存のリンク。
  * @return array
  */
 function kashiwazaki_next_gen_images_add_action_link( $links ) {
-	$url  = admin_url( 'admin.php?page=' . KASHIWAZAKI_NEXT_GEN_IMAGES_SLUG );
-	$link = '<a href="' . esc_url( $url ) . '">' . esc_html__( '設定', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</a>';
-	array_unshift( $links, $link );
+	if ( current_user_can( 'manage_options' ) ) {
+		$url = admin_url( 'admin.php?page=' . KASHIWAZAKI_NEXT_GEN_IMAGES_SLUG );
+		array_unshift(
+			$links,
+			'<a href="' . esc_url( $url ) . '">' . esc_html__( '設定', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</a>',
+			'<a href="' . esc_url( $url . '#kashiwazaki-next-gen-images-ctkimg' ) . '">' . esc_html__( 'ctkimg の入手と設定', 'wp-plugin-kashiwazaki-next-gen-images' ) . '</a>',
+			Kashiwazaki_Next_Gen_Images_Admin::ctkimg_guide_link()
+		);
+	}
 	return $links;
 }
 add_filter( 'plugin_action_links_' . KASHIWAZAKI_NEXT_GEN_IMAGES_BASENAME, 'kashiwazaki_next_gen_images_add_action_link' );

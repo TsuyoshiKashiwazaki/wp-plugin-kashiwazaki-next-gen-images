@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">Next-Gen Images</h2>
-            <span class="version">v1.0.2</span>
+            <span class="version">v1.0.3</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -23,7 +23,7 @@
             <li><a href="media.html">メディアライブラリ</a></li>
             <li><a href="delivery.html">サイトでの表示のしくみ</a></li>
             <li><a href="cli.html">コマンドでの操作</a></li>
-            <li><a href="cavif.html">cavif で AVIF を作る</a></li>
+            <li><a href="ctkimg.html">ctkimg で変換する</a></li>
             <li><a href="troubleshooting.html">トラブルシューティング</a></li>
         </ul>
     </nav>
@@ -32,7 +32,8 @@
         <img src="images/main-visual.png" alt="Next-Gen Images メインビジュアル" style="width:100%; border-radius:8px; margin-bottom:24px;">
         <p class="lead">メディアライブラリの画像（JPEG・PNG・GIF・WebP）を、軽い次世代の画像形式 WebP・AVIF に変換し、対応しているブラウザにだけ軽い画像を表示する WordPress プラグインです。元の画像は削除も変更もしません。</p>
 
-<p>画像はページの重さの大部分を占めることが多く、軽くすると表示が速くなる助けになります。このプラグインは、アップロードした画像の隣に WebP・AVIF のファイルを作り、ページの画像を「ブラウザが使える一番軽い形式」で表示するように切り替えます。対応していないブラウザには、これまでどおり元の画像を表示するので、表示が崩れることはありません。</p>
+<p>元の画像と同じフォルダに変換したファイルを保存します。ブラウザは AVIF → WebP → 元の画像の順に、表示できる最初の形式を選びます。ファイルの大きさを比べて選ぶわけではありません。</p>
+<p><strong>WebP・AVIF のどちらかを作れない場合は？</strong> 「診断」で GD・Imagick が対応していない形式を、同じサーバーで動く ctkimg で補えます。<a href="ctkimg.html">ctkimg 図解マニュアル</a> ｜ <a href="ctkimg.html#download">サーバー別の ZIP と利用条件</a></p>
 <section><h2>主要機能</h2><div class="feature-cards">
 <div class="feature-card"><h3>自動で変換</h3><p>新しくアップロードした画像を、その場で WebP・AVIF に変換します。既存の画像も「一括変換」でまとめて変換できます。</p></div>
 <div class="feature-card"><h3>軽い画像を表示</h3><p>ブラウザが使える形式を AVIF → WebP → 元の画像の順に選んで表示します。サーバーの設定ファイルを書き換える必要はありません。</p></div>
@@ -46,9 +47,9 @@
 <h3>GEO（AI 検索）</h3>
 <p>AI が参照するのは主にページの文章と HTML の構造です。このプラグインは文章や見出しを変えないため、AI 検索への影響は「ページが速く表示される」ことにとどまります。</p></section>
 <section><h2>目次</h2>
-<table><thead><tr><th style="width:35%;">ページ</th><th>内容</th></tr></thead><tbody><tr><td><a href="setup.html">インストール・初期設定</a></td><td>インストールから、最初に確認する設定、既存画像の変換まで</td></tr><tr><td><a href="settings.html">設定タブ</a></td><td>変換する形式・画質・自動変換・表示・詳細設定のすべての項目</td></tr><tr><td><a href="bulk.html">一括変換タブ</a></td><td>既存の画像をまとめて変換する・変換したファイルを削除する</td></tr><tr><td><a href="status.html">診断タブ</a></td><td>サーバーの対応状況・配信テスト・変換の実績の見方</td></tr><tr><td><a href="media.html">メディアライブラリ</a></td><td>画像ごとの変換状態の見方と、1 枚ずつの変換</td></tr><tr><td><a href="delivery.html">サイトでの表示のしくみ</a></td><td>どの画像が切り替わり、どの画像が切り替わらないか</td></tr><tr><td><a href="cli.html">コマンドでの操作</a></td><td>サーバーのコマンド（WP-CLI）で変換する方法</td></tr><tr><td><a href="cavif.html">cavif で AVIF を作る</a></td><td>サーバーの PHP が AVIF を作れないときに、変換プログラムを追加して AVIF を作る方法</td></tr><tr><td><a href="troubleshooting.html">トラブルシューティング</a></td><td>困ったときの確認と対処、メッセージの意味</td></tr></tbody></table></section>
+<table><thead><tr><th style="width:35%;">ページ</th><th>内容</th></tr></thead><tbody><tr><td><a href="setup.html">インストール・初期設定</a></td><td>インストールから、最初に確認する設定、既存画像の変換まで</td></tr><tr><td><a href="settings.html">設定タブ</a></td><td>変換する形式・画質・自動変換・表示・詳細設定のすべての項目</td></tr><tr><td><a href="bulk.html">一括変換タブ</a></td><td>既存の画像をまとめて変換する・変換したファイルを削除する</td></tr><tr><td><a href="status.html">診断タブ</a></td><td>サーバーの対応状況・配信テスト・変換の実績の見方</td></tr><tr><td><a href="media.html">メディアライブラリ</a></td><td>画像ごとの変換状態の見方と、1 枚ずつの変換</td></tr><tr><td><a href="delivery.html">サイトでの表示のしくみ</a></td><td>どの画像が切り替わり、どの画像が切り替わらないか</td></tr><tr><td><a href="cli.html">コマンドでの操作</a></td><td>サーバーのコマンド（WP-CLI）で変換する方法</td></tr><tr><td><a href="ctkimg.html">ctkimg で変換する</a></td><td>ZIP の選び方、レンタルサーバーへの置き方、設定と診断、トラブルの対処</td></tr><tr><td><a href="troubleshooting.html">トラブルシューティング</a></td><td>困ったときの確認と対処、メッセージの意味</td></tr></tbody></table></section>
 <section><h2>動作要件</h2>
-<table><thead><tr><th style="width:35%;">項目</th><th>要件</th></tr></thead><tbody><tr><td>WordPress</td><td>5.9 以上</td></tr><tr><td>PHP</td><td>7.4 以上</td></tr><tr><td>画像を作る機能</td><td>PHP の GD または Imagick（どちらか一方で動きます）</td></tr><tr><td>AVIF</td><td>PHP 8.1 以上で AVIF に対応した GD、または AVIF に対応した Imagick が必要です。無ければ WebP だけで動きます。どちらも無いサーバーでは、変換プログラムの cavif を追加して AVIF を作ることもできます（<a href="cavif.html">cavif で AVIF を作る</a>）</td></tr><tr><td>ブラウザ</td><td>どのブラウザでも表示できます（WebP・AVIF に対応していないブラウザには元の画像を表示します）</td></tr></tbody></table></section>
+<table><thead><tr><th style="width:35%;">項目</th><th>要件</th></tr></thead><tbody><tr><td>WordPress</td><td>5.9 以上</td></tr><tr><td>PHP</td><td>7.4 以上</td></tr><tr><td>画像を作る機能</td><td>使いたい形式に対応する GD または Imagick。ctkimg を使う場合も画像の読み込みと PNG 出力に GD が必要です</td></tr><tr><td>AVIF</td><td>PHP 8.1 以上で AVIF に対応した GD、AVIF に対応した Imagick、または GD と ctkimg の組み合わせで作れます（<a href="ctkimg.html">ctkimg で変換する</a>）</td></tr><tr><td>ブラウザ</td><td>どのブラウザでも表示できます（WebP・AVIF に対応していないブラウザには元の画像を表示します）</td></tr></tbody></table></section>
 
         <nav class="page-nav">
             <span></span>
@@ -56,7 +57,7 @@
         </nav>
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
-            <p>プラグイン: Kashiwazaki Next-Gen Images v1.0.2</p>
+            <p>プラグイン: Kashiwazaki Next-Gen Images v1.0.3</p>
         </footer>
     </main>
     <div class="lightbox"></div>

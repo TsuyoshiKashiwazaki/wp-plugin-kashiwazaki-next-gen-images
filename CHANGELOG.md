@@ -1,9 +1,20 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+主な変更を [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) の形式で記録しています。
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [1.0.3] - 2026-12-12
+
+### Added
+- プラグイン一覧に「ctkimg の入手と設定」と「ctkimg 図解マニュアル（別タブ）」へのリンクを追加。設定画面からサーバーに合った ZIP を選び、ファイルの置き場所や動作の確認方法を調べられるようにした。
+
+### Changed
+- 外部変換プログラムを cavif から ctkimg に変更。WebP と AVIF を作成でき、診断タブでそれぞれの対応状況を確認できる。
+- cavif の場所は引き継がず、cavif を優先していた場合は「自動」に戻す。外部変換を使う場合は、別途用意した ctkimg の場所を「詳細設定」または `wp-config.php` で指定する。
+- 「PNG・GIF は劣化なしで変換」の WebP は、引き続き対応する GD または Imagick で作成する。
+
+### Fixed
+- 外部変換の作業場所を画像ごとに分け、強制終了や時間切れで残った一時ファイルを片付けるようにした。
+- ctkimg を設定していない場合と変換に失敗した場合を区別し、WebP・AVIF の片方だけが使えるときは、どちらを作れるか表示するようにした。
 
 ## [1.0.2] - 2026-11-13
 
@@ -50,3 +61,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 配信テスト（Content-Type の確認）と、問題のある形式の自動停止。
 - 管理画面: 区画ごとのカード・スイッチ・スライダー・ツールチップで整理。スマホ幅に対応。
 - 一括変換: 進み具合をサーバーに保存。別のページへ移っても進捗が出続け、停止しても続きから再開できる。
+
+[1.0.3]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-next-gen-images/compare/v1.0.2...main
+[1.0.2]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-next-gen-images/compare/v1.0.1...v1.0.2
+[1.0.1]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-next-gen-images/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-next-gen-images/tree/v1.0.0

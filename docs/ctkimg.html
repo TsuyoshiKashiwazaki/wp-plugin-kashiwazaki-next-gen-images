@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ctkimg で変換する - Next-Gen Images マニュアル</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">Next-Gen Images</h2>
+            <span class="version">v1.0.3</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="setup.html">インストール・初期設定</a></li>
+            <li><a href="settings.html">設定タブ</a></li>
+            <li><a href="bulk.html">一括変換タブ</a></li>
+            <li><a href="status.html">診断タブ</a></li>
+            <li><a href="media.html">メディアライブラリ</a></li>
+            <li><a href="delivery.html">サイトでの表示のしくみ</a></li>
+            <li><a href="cli.html">コマンドでの操作</a></li>
+            <li><a href="ctkimg.html">ctkimg で変換する</a></li>
+            <li><a href="troubleshooting.html">トラブルシューティング</a></li>
+        </ul>
+    </nav>
+    <main class="content">
+        <h1>ctkimg で変換する</h1>
+        <p class="lead">「WebP は作れるのに AVIF は作れない」。そんなときに、足りない形式を補えるのが ctkimg です。WordPress と同じサーバーで動くため、画像を外部のサービスに送りません。</p>
+        <p><a href="#download">ZIP を選ぶ</a> ｜ <a href="#install">サーバーに置く</a> ｜ <a href="#check">動作を確かめる</a> ｜ <a href="#help">うまくいかないとき</a> ｜ <a href="#stop">使用をやめる</a></p>
+        <section>
+            <h2>追加する必要はありますか？</h2>
+            <p>まず、管理画面の「Kashiwazaki Next-Gen Images」→「診断」を開きます。表は横の行ではなく、作りたい形式の列を見てください。</p>
+            <table><thead><tr><th>「診断」の結果</th><th>次にすること</th></tr></thead><tbody>
+                <tr><td>GD か Imagick で、使いたい形式が「○ 利用可」</td><td>追加は不要です。ctkimg が「—」でも問題ありません。</td></tr>
+                <tr><td>使いたい形式がどちらも「× 利用不可」</td><td>下の利用条件を満たせば ctkimg を追加できます。例えば WebP は GD に任せ、AVIF だけを ctkimg で作れます。</td></tr>
+                <tr><td>GD が未導入、または外部プログラムを実行できない</td><td>ZIP を置くだけでは使えません。サーバー会社に相談するか、すでに「○ 利用可」の形式を使ってください。</td></tr>
+            </tbody></table>
+            <p>プラグインが作る形式は WebP と AVIF です。ctkimg は別配布で、プラグインが自動でダウンロードすることはありません。</p>
+        </section>
+        <section id="download">
+            <h2>1. サーバーに合う ZIP をダウンロードする</h2>
+            <p><strong>選ぶ基準は WordPress が動くサーバーです。</strong> Windows のパソコンで Linux x86_64 のレンタルサーバーを管理している場合は、Linux 用を選びます。</p>
+            <table><thead><tr><th>ctkimg v1.0.0</th><th>解凍して使うファイルと注意点</th></tr></thead><tbody>
+                <tr><td><a href="https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/download/v1.0.0/ctkimg-linux-x86_64.zip">Linux x86_64 ZIP</a></td><td><code>ctkimg</code><br>Intel・AMD の 64 ビット用です。ARM 用ではありません。</td></tr>
+                <tr><td><a href="https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/download/v1.0.0/ctkimg-windows-x86_64.zip">Windows x64 ZIP</a></td><td><code>ctkimg.exe</code><br>NTFS のドライブを使用します。</td></tr>
+                <tr><td><a href="https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/download/v1.0.0/ctkimg-macos-arm64.zip">macOS 13 以降（Apple Silicon） ZIP</a></td><td><code>ctkimg</code><br>試験用です。実機未確認で、Apple の Developer ID 署名・公証はありません。</td></tr>
+            </tbody></table>
+            <p><a href="https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/tag/v1.0.0">GitHub: ctkimg v1.0.0</a> ｜ <a href="https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/download/v1.0.0/SHA256SUMS.txt">ファイルの照合用（SHA-256）</a></p>
+            <p>表の ZIP はすぐ使える実行ファイル入りです。「Code → Download ZIP」「Source code」や再リンク用ファイルは開発者向けで、この手順では使いません。</p>
+            <h3>管理画面から選ぶ場合</h3>
+            <p>プラグイン一覧の「ctkimg の入手と設定」を押すと、「詳細設定」の該当箇所が開きます。「設定」タブの「変換する形式」や「診断」タブからも開けます。「ctkimg 図解マニュアル（別タブ）」はこのページへのリンクです。</p>
+            <figure class="screenshot"><img src="images/screenshots/13-ctkimg-downloads.png" class="lightbox-trigger" alt="Linux x86_64 用の ZIP に「このサーバーの候補」と表示された設定画面"><figcaption>「このサーバーの候補」は、サーバーの OS と CPU が一致する ZIP の目印です。実際に使えるかは「診断」で確認します。</figcaption></figure>
+            <p>「このサーバーに合う ZIP を特定できません」と出たら、契約先のサーバー情報を確認します。該当するものがなければ別の ZIP は使わないでください。ZIP のボタン自体がない場合は、画面に表示される利用条件や管理者への案内を確認してください。</p>
+            <h3>レンタルサーバー会社への問い合わせ例</h3>
+            <p>ファイルの転送と実行権限の変更ができれば、ターミナルや SSH を使わずに準備できます。PHP から実行できるかは別の条件です。分からないときは、次の文を契約先に送ってください。</p>
+            <blockquote>WordPress で画像変換ツール ctkimg を使いたいです。サーバーの OS と CPU の種類を教えてください。PHP で GD による画像の読み込みと PNG 出力、外部プログラムの実行と管理、作業用フォルダへの書き込みとハードリンクの作成はできますか？ 公開フォルダの外に置いたファイルの絶対パスと、PHP から実行できる権限の設定方法も教えてください。</blockquote>
+        </section>
+        <section id="install">
+            <h2>2. 解凍してサーバーに置く</h2>
+            <ol>
+                <li>パソコンで ZIP を解凍します。<strong>WordPress の「プラグインを追加」にはアップロードしません。</strong></li>
+                <li>契約先のファイルマネージャーか SFTP を開きます。サイトの公開フォルダが <code>public_html</code> なら、その中ではなく、ひとつ上の階層に専用の <code>bin</code> フォルダを作ります。</li>
+                <li>表の実行ファイルだけを <code>bin</code> にアップロードします。公開フォルダの外に置けない場合は、サーバー会社に相談してください。</li>
+                <li>「属性」または「パーミッション」を開きます。Linux で PHP が所有者として動く場合は、専用フォルダとファイルの両方を <code>700</code> にします。ほかの利用者に書き込みを許可しないでください。</li>
+            </ol>
+            <h2>3. WordPress に場所を入力する</h2>
+            <p>「ctkimg の場所」に、サーバー上の先頭のフォルダからファイル名までを含む住所（絶対パス）を入力します。サイトの URL やパソコンのダウンロード先ではありません。</p>
+            <p>Linux の例（アカウント名を含め、実際の場所に置き換えてください）</p>
+            <pre><code>/home/アカウント名/bin/ctkimg</code></pre>
+            <p>Windows サーバーの例</p>
+            <pre><code>C:\bin\ctkimg.exe</code></pre>
+            <figure class="screenshot"><img src="images/screenshots/12-settings-ctkimg-path.png" alt="変換エンジンで ctkimg を選び、場所にファイル名まで入力した例" class="lightbox-trigger"><figcaption>ctkimg を優先した例です。GD・Imagick で作れない形式を補うだけなら「自動（おすすめ）」のままで構いません。</figcaption></figure>
+            <p>「自動」は形式ごとに Imagick → GD → ctkimg の順で試します。「ctkimg（外部プログラム）」を選ぶと、ctkimg を先に試し、失敗したときはほかの候補を使います。使いたい形式を「変換する形式」でオンにし、「変更を保存」を押します。</p>
+        </section>
+        <section id="check">
+            <h2>4. 診断で確かめ、JPEG を 1 枚試す</h2>
+            <p>「診断」タブの <strong>ctkimg（外部プログラム）行</strong>で、使いたい形式が「○ 利用可」なら試しの変換に成功しています。片方だけが「○ 利用可」なら、ctkimg で使えるのはその形式だけです。表の下にある「変換を試す順番」で優先される道具も分かります。</p>
+            <figure class="screenshot"><img src="images/screenshots/09-status-ctkimg.png" alt="診断で ctkimg の WebP と AVIF が両方とも利用可になった例" class="lightbox-trigger"><figcaption>GD が AVIF を作れなくても、ctkimg の AVIF 欄に「○ 利用可」があれば使えます。</figcaption></figure>
+            <ol>
+                <li>「メディア」→「ライブラリ」をリスト表示にし、未変換の JPEG で「今すぐ変換」を押します。変換済みなら管理者が「再変換」を押します。</li>
+                <li>同じ行で作成できた形式を確認します。元より軽くならない場合は初期設定では保存されません。サイトでの表示は「診断」の「配信テスト」で別に確かめます。</li>
+                <li>保存しただけでは既存画像は変わりません。ほかの画像は<a href="bulk.html">「一括変換」</a>で処理します。過去の失敗も対象にするなら「以前に失敗した画像も試す」、変換済みも作り直す場合だけ「すべて作り直す」をオンにします。</li>
+            </ol>
+        </section>
+        <section id="help">
+            <h2>うまくいかないとき</h2>
+            <figure class="screenshot"><img src="images/screenshots/14-ctkimg-error.png" alt="指定した場所にファイルがなく、診断の備考に理由が出た状態" class="lightbox-trigger"><figcaption>「× 利用不可」のときは「備考」を見ます。直したあとで「動作確認をやり直す」を押してください。</figcaption></figure>
+            <table><thead><tr><th>表示・症状</th><th>確認すること</th></tr></thead><tbody>
+                <tr><td>未設定／—</td><td>場所が指定されていません。変換エンジンを選ぶだけでは起動しません。</td></tr>
+                <tr><td>「ctkimg の場所」を編集できない</td><td>プラグインをインストールできる管理者に依頼します。サーバー側で場所や使用の可否を固定している場合は、管理画面では変更できません。</td></tr>
+                <tr><td>PHP 7.4 以上が必要です／外部プログラムを起動・管理する機能が必要です</td><td>サーバー会社に PHP のバージョンと、外部プログラムを実行できるかを確認します。SSH が使えても PHP から実行できるとは限りません。</td></tr>
+                <tr><td>画像の読み込みと PNG の書き出しに対応した GD が必要です</td><td>ctkimg を使う場合も、元の画像を読み込むために GD が必要です。サーバー会社に GD の利用方法を確認します。</td></tr>
+                <tr><td>絶対パスで指定してください／指定した場所にファイルがありません／ファイル名が「ctkimg」で始まるファイルを指定してください</td><td>ZIP やフォルダではなく、解凍した <code>ctkimg</code> または <code>ctkimg.exe</code> までの場所か確認します。ファイル名は変更しないでください。</td></tr>
+                <tr><td>ファイルを実行できません／所有者以外が書き換えられる状態です</td><td>ファイルと専用フォルダの両方で、PHP が実行でき、ほかの利用者が書き換えられない権限になっているか確認します。</td></tr>
+                <tr><td>試しの変換に失敗しました</td><td>OS・CPU、実行制限、作業用フォルダの空き容量と書き込み、ハードリンクの可否を確認します。外部実行が禁止された環境では、GD・Imagick で作れる形式を使います。</td></tr>
+                <tr><td>JPEG は成功するのに PNG・GIF の AVIF ができない</td><td>初期設定の「PNG・GIF は劣化なしで変換」がオンなら AVIF は作りません。劣化なしの WebP は対応する GD または Imagick が必要です。画質の変化を許容できる場合だけ、オフにして変換します。</td></tr>
+                <tr><td>大きな画像だけ失敗する</td><td>ctkimg v1.0.0 の上限は 2,400 万画素、入出力ファイルはそれぞれ 128 MiB です。プラグインの最大サイズを上げても、この上限は変わりません。</td></tr>
+            </tbody></table>
+        </section>
+        <section id="stop">
+            <h2>使用をやめる・以前の設定から移る</h2>
+            <p>「ctkimg の場所」を空欄に戻して保存すると、外部実行を止められます。作成済みの画像は削除されません。「変換エンジン」を「自動」にするだけでは、予備として使われることがあります。</p>
+            <p>以前の cavif の場所は引き継ぎません。cavif を優先していた場合は「自動」に戻ります。外部変換を続ける場合は、ctkimg を入手し、場所を指定し直してください。</p>
+        </section>
+
+        <nav class="page-nav">
+            <a href="cli.html" class="prev">&laquo; コマンドでの操作</a>
+            <a href="troubleshooting.html" class="next">トラブルシューティング &raquo;</a>
+        </nav>
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
+            <p>プラグイン: Kashiwazaki Next-Gen Images v1.0.3</p>
+        </footer>
+    </main>
+    <div class="lightbox"></div>
+    <script src="js/manual.js"></script>
+</body>
+</html>

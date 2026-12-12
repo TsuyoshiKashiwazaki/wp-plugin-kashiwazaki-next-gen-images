@@ -788,7 +788,7 @@ final class Kashiwazaki_Next_Gen_Images_Converter {
 				$defer = $deadline > 0 && ( $attempted > 0 || ! empty( $args['strict_deadline'] ) ) && ( microtime( true ) + $reserve ) >= $deadline;
 				$pair  = null;
 				if ( ! $defer ) {
-					// 締め切りを守る組（上の 2 つの判定と同じ条件）は、変換エンジンにも締め切りを渡す（cavif は締め切りまでしか待たない）。
+					// 締め切りを守る組（上の 2 つの判定と同じ条件）は、変換エンジンにも締め切りを渡す（ctkimg は締め切りまでしか待たない）。
 					// 守らない組（この呼び出しで最初に変換する組）は渡さない（今までどおり 1 枚の上限まで待つ）。
 					$honor                        = $deadline > 0 && ( $attempted > 0 || ! empty( $args['strict_deadline'] ) || $repeat_wf );
 					$pair_args['engine_deadline'] = $honor ? $deadline : 0.0;
@@ -1358,16 +1358,57 @@ final class Kashiwazaki_Next_Gen_Images_Converter {
 	 * @return void
 	 */
 	private static function cleanup_stale_tmp( $dir ) {
-		$list = glob( $dir . '/*.tmp' );
-		if ( ! is_array( $list ) ) {
+		$handle = @opendir( $dir );
+		if ( false === $handle ) {
 			return;
 		}
-		foreach ( $list as $file ) {
-			// 名前と経過時間に加えて、添付ファイルとして登録されていない（登録の確認が 'no'）ことも確かめてから消す。
-			// （インポーターなどが、この名前の画像を添付の本体として登録していることがある。確認が失敗したときも消さない。）
-			if ( preg_match( '/\.(webp|avif)\.[A-Za-z0-9]{8}\.tmp$/', $file ) && ( time() - (int) filemtime( $file ) ) > HOUR_IN_SECONDS && 'no' === self::registration_state( $file ) ) {
-				@unlink( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.unlink_unlink
+		$before = time() - HOUR_IN_SECONDS;
+		try {
+			while ( false !== ( $name = readdir( $handle ) ) ) {
+				$path = $dir . '/' . $name;
+				if ( preg_match( Kashiwazaki_Next_Gen_Images_Engine::CTKIMG_WORK_DIR, $name ) ) {
+					self::cleanup_stale_ctkimg_dir( $path, $before );
+				} elseif ( preg_match( '/\.(?:webp|avif)\.[A-Za-z0-9]{8}\.tmp$/D', $name )
+					|| preg_match( '/^\.kngi-ctkimg-[A-Za-z0-9]{16}\.tmp\.(?:webp|avif)$/D', $name )
+					|| preg_match( Kashiwazaki_Next_Gen_Images_Engine::CTKIMG_TEMP_FILE, $name ) ) {
+					self::remove_stale_file( $path, $before );
+				}
 			}
+		} finally {
+			closedir( $handle );
+		}
+	}
+
+	private static function cleanup_stale_ctkimg_dir( $dir, $before ) {
+		clearstatcache( true, $dir );
+		if ( is_link( $dir ) || ! is_dir( $dir ) ) {
+			return;
+		}
+		$mtime = @filemtime( $dir );
+		if ( false === $mtime || $mtime >= $before ) {
+			return;
+		}
+		$names = @scandir( $dir );
+		if ( false === $names ) {
+			return;
+		}
+		foreach ( $names as $name ) {
+			if ( Kashiwazaki_Next_Gen_Images_Engine::is_ctkimg_work_file( $name ) ) {
+				self::remove_stale_file( $dir . '/' . $name, $before );
+			}
+		}
+		@rmdir( $dir ); // 未知のファイルを含むフォルダは残す。
+	}
+
+	private static function remove_stale_file( $file, $before ) {
+		clearstatcache( true, $file );
+		if ( is_link( $file ) || ! is_file( $file ) ) {
+			return;
+		}
+		$mtime = @filemtime( $file );
+		// 添付ファイルの登録を確認できない場合も削除しない。
+		if ( false !== $mtime && $mtime < $before && 'no' === self::registration_state( $file ) ) {
+			@unlink( $file );
 		}
 	}
 
