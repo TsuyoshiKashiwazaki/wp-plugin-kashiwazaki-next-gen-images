@@ -11,6 +11,14 @@ WordPress のメディアライブラリの画像（JPEG・PNG・GIF・WebP）�
 
 **「WebP は作れるのに AVIF が作れない」ときは？** WordPress の「診断」で使いたい形式を確認してください。GD・Imagick が対応していない形式は、同じサーバーで動く画像変換ツール [ctkimg](https://github.com/TsuyoshiKashiwazaki/cli-ctkimg) で補えます。画像を変換サービスに送る必要はありません。すでに必要な形式を作れる場合は追加不要です。
 
+## 動画で見る
+
+開発者の柏崎剛が、WordPress の管理画面で画像を 1 枚ずつ変換する方法と、過去の記事の画像をまとめて変換する方法を実演します。
+
+<a href="https://youtu.be/TlFj3Jl_H-Y"><img src="docs/images/youtube-demo.jpg" alt="Kashiwazaki Next-Gen Images の使い方を YouTube で見る（約4分）" width="640"></a>
+
+▶ [YouTubeで動画を見る（約4分）](https://youtu.be/TlFj3Jl_H-Y)
+
 ## 主な機能
 
 - **自動変換**: 新しくアップロードした画像を、その場で WebP・AVIF に変換します（時間を区切って変換し、終わらなかった分はあとで続けます）。
