@@ -21,14 +21,6 @@ WordPress のメディアライブラリの画像（JPEG・PNG・GIF・WebP）�
 
 ▶ [YouTubeで動画を見る（5分51秒）](https://youtu.be/kzzcHVQOWcY)
 
-### 画像を 1 枚ずつ変換する方法と一括変換
-
-開発者の柏崎剛が、WordPress の管理画面で画像を 1 枚ずつ変換する方法と、過去の記事の画像をまとめて変換する方法を実演します。
-
-<a href="https://youtu.be/TlFj3Jl_H-Y"><img src="docs/images/youtube-demo.jpg" alt="Kashiwazaki SEO Next-Gen Images の使い方を YouTube で見る（約4分）" width="640"></a>
-
-▶ [YouTubeで動画を見る（約4分）](https://youtu.be/TlFj3Jl_H-Y)
-
 ## 主な機能
 
 - **自動変換**: 新しくアップロードした画像を、その場で WebP・AVIF に変換します（時間を区切って変換し、終わらなかった分はあとで続けます）。
