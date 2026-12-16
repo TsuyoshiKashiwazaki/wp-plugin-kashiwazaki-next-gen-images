@@ -1,13 +1,13 @@
-# Kashiwazaki Next-Gen Images
+# Kashiwazaki SEO Next-Gen Images
 
 ![WordPress](https://img.shields.io/badge/WordPress-5.9%2B-blue.svg)
 ![PHP](https://img.shields.io/badge/PHP-7.4%2B-purple.svg)
 ![License](https://img.shields.io/badge/License-GPL--2.0--or--later-green.svg)
-![Version](https://img.shields.io/badge/version-1.0.3-blue.svg)
+![Version](https://img.shields.io/badge/version-1.0.4-blue.svg)
 
 WordPress のメディアライブラリの画像（JPEG・PNG・GIF・WebP）を、軽い次世代の画像形式 **WebP・AVIF** に変換し、対応しているブラウザにだけ軽い画像を表示するプラグインです。**元の画像は削除も変更もしません。**
 
-[使い方・マニュアル](https://tsuyoshikashiwazaki.github.io/wp-plugin-kashiwazaki-next-gen-images/) ｜ **[ctkimg 図解マニュアル](https://tsuyoshikashiwazaki.github.io/wp-plugin-kashiwazaki-next-gen-images/ctkimg.html)** ｜ [ctkimg のダウンロード](#ctkimg)
+[使い方・マニュアル](https://tsuyoshikashiwazaki.github.io/wp-plugin-kashiwazaki-seo-next-gen-images/) ｜ **[ctkimg 図解マニュアル](https://tsuyoshikashiwazaki.github.io/wp-plugin-kashiwazaki-seo-next-gen-images/ctkimg.html)** ｜ [ctkimg のダウンロード](#ctkimg)
 
 **「WebP は作れるのに AVIF が作れない」ときは？** WordPress の「診断」で使いたい形式を確認してください。GD・Imagick が対応していない形式は、同じサーバーで動く画像変換ツール [ctkimg](https://github.com/TsuyoshiKashiwazaki/cli-ctkimg) で補えます。画像を変換サービスに送る必要はありません。すでに必要な形式を作れる場合は追加不要です。
 
@@ -15,7 +15,7 @@ WordPress のメディアライブラリの画像（JPEG・PNG・GIF・WebP）�
 
 開発者の柏崎剛が、WordPress の管理画面で画像を 1 枚ずつ変換する方法と、過去の記事の画像をまとめて変換する方法を実演します。
 
-<a href="https://youtu.be/TlFj3Jl_H-Y"><img src="docs/images/youtube-demo.jpg" alt="Kashiwazaki Next-Gen Images の使い方を YouTube で見る（約4分）" width="640"></a>
+<a href="https://youtu.be/TlFj3Jl_H-Y"><img src="docs/images/youtube-demo.jpg" alt="Kashiwazaki SEO Next-Gen Images の使い方を YouTube で見る（約4分）" width="640"></a>
 
 ▶ [YouTubeで動画を見る（約4分）](https://youtu.be/TlFj3Jl_H-Y)
 
@@ -38,8 +38,8 @@ WordPress のメディアライブラリの画像（JPEG・PNG・GIF・WebP）�
 ## インストール
 
 1. このリポジトリのフォルダを `/wp-content/plugins/` にアップロードします。
-2. 管理画面の「プラグイン」で「Kashiwazaki Next-Gen Images」を有効化します。
-3. 左メニューの「Kashiwazaki Next-Gen Images」を開き、「診断」タブで対応状況を確認します。
+2. 管理画面の「プラグイン」で「Kashiwazaki SEO Next-Gen Images」を有効化します。
+3. 左メニューの「Kashiwazaki SEO Next-Gen Images」を開き、「診断」タブで対応状況を確認します。
 4. 既存の画像は「一括変換」タブの「一括変換を開始」で変換します。
 
 ## 使い方
@@ -60,7 +60,7 @@ WordPress のメディアライブラリの画像（JPEG・PNG・GIF・WebP）�
 | Windows x64 | [Windows 用 ZIP](https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/download/v1.0.0/ctkimg-windows-x86_64.zip) | `ctkimg.exe` |
 | macOS 13 以降・Apple Silicon | [macOS 用 ZIP](https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/download/v1.0.0/ctkimg-macos-arm64.zip)（実機未確認、Developer ID 署名・公証なし） | `ctkimg` |
 
-[配布ページ](https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/tag/v1.0.0) · [ZIP の照合用 SHA-256](https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/download/v1.0.0/SHA256SUMS.txt) · [画面写真付きの手順・エラーの対処](https://tsuyoshikashiwazaki.github.io/wp-plugin-kashiwazaki-next-gen-images/ctkimg.html)
+[配布ページ](https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/tag/v1.0.0) · [ZIP の照合用 SHA-256](https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/download/v1.0.0/SHA256SUMS.txt) · [画面写真付きの手順・エラーの対処](https://tsuyoshikashiwazaki.github.io/wp-plugin-kashiwazaki-seo-next-gen-images/ctkimg.html)
 
 ctkimg は別配布です。「Code → Download ZIP」「Source code」や再リンク用の ZIP は不要です。対応する OS・CPU が一覧にない場合は、別の環境向けの ZIP を使わないでください。
 

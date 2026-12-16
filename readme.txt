@@ -1,10 +1,10 @@
-=== Kashiwazaki Next-Gen Images ===
+=== Kashiwazaki SEO Next-Gen Images ===
 Contributors: tsuyoshikashiwazaki
 Tags: webp, avif, image, performance, optimization
 Requires at least: 5.9
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 == Description ==
 
-Kashiwazaki Next-Gen Images は、メディアライブラリの画像（JPEG・PNG・GIF・WebP）を WebP・AVIF に変換し、対応ブラウザにだけ軽い画像を配信します。
+Kashiwazaki SEO Next-Gen Images は、メディアライブラリの画像（JPEG・PNG・GIF・WebP）を WebP・AVIF に変換し、対応ブラウザにだけ軽い画像を配信します。
 
 = 特長 =
 
@@ -28,7 +28,7 @@ Kashiwazaki Next-Gen Images は、メディアライブラリの画像（JPEG・
 
 「診断」で必要な形式を作れる場合、追加設定は不要です。GD で WebP しか作れないときは、同じサーバーで動く ctkimg で AVIF を補えます。画像は外部に送りません。
 
-[ctkimg 図解マニュアル](https://tsuyoshikashiwazaki.github.io/wp-plugin-kashiwazaki-next-gen-images/ctkimg.html) | [配布ページ](https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/tag/v1.0.0)
+[ctkimg 図解マニュアル](https://tsuyoshikashiwazaki.github.io/wp-plugin-kashiwazaki-seo-next-gen-images/ctkimg.html) | [配布ページ](https://github.com/TsuyoshiKashiwazaki/cli-ctkimg/releases/tag/v1.0.0)
 
 = 安全のための仕組み =
 
@@ -102,6 +102,9 @@ AddType image/avif .avif
 `wp kashiwazaki-next-gen-images convert`（全件）、`wp kashiwazaki-next-gen-images convert 12 34 --force`（指定した画像を作り直す）、`wp kashiwazaki-next-gen-images status`（状況）が使えます。
 
 == Changelog ==
+
+= 1.0.4 =
+* プラグインの名前を「Kashiwazaki SEO Next-Gen Images」に変更（フォルダ名も wp-plugin-kashiwazaki-seo-next-gen-images に変更）。設定・変換済みの画像はそのまま引き継ぐ。以前のフォルダから入れ替えるときは、古いプラグインを停止してから新しいものを有効化し、古いフォルダはファイルとして消す（管理画面の「削除」を使うと、設定と変換の記録が消える）。
 
 = 1.0.3 =
 * 外部変換プログラムを cavif から ctkimg に変更し、WebP と AVIF の両方に対応しました。GD・Imagick で必要な形式を作れる場合、ctkimg の追加は不要です。

@@ -16,8 +16,8 @@ final class Kashiwazaki_Next_Gen_Images_Admin {
 
 	const NONCE_ACTION = 'kashiwazaki_next_gen_images_ajax';
 	const AJAX_PREFIX  = 'kashiwazaki_next_gen_images_';
-	const MENU_TITLE   = 'Kashiwazaki Next-Gen Images';
-	const CTKIMG_GUIDE = 'https://tsuyoshikashiwazaki.github.io/wp-plugin-kashiwazaki-next-gen-images/ctkimg.html';
+	const MENU_TITLE   = 'Kashiwazaki SEO Next-Gen Images';
+	const CTKIMG_GUIDE = 'https://tsuyoshikashiwazaki.github.io/wp-plugin-kashiwazaki-seo-next-gen-images/ctkimg.html';
 	const CTKIMG_REPO  = 'https://github.com/TsuyoshiKashiwazaki/cli-ctkimg';
 	const CTKIMG_TAG   = 'v1.0.0';
 

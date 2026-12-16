@@ -2,6 +2,11 @@
 
 主な変更を [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) の形式で記録しています。
 
+## [1.0.4] - 2026-12-16
+
+### Changed
+- プラグインの名前を「Kashiwazaki SEO Next-Gen Images」に変更。GitHub のリポジトリ名とプラグインのフォルダ名も `wp-plugin-kashiwazaki-seo-next-gen-images` に変えた。設定・変換済みの画像・画像フォルダの `.htaccess` に書き足した種類の指定は、そのまま引き継ぐ。以前のフォルダから入れ替えるときは、古いプラグインを「停止」してから新しいフォルダを置いて有効化し、古いフォルダはファイルとして消す（管理画面の「削除」を使うと、設定と変換の記録が消える。変換済みの画像も、設定で消すと選んでいれば消える）。
+
 ## [1.0.3] - 2026-12-12
 
 ### Added
@@ -62,7 +67,8 @@
 - 管理画面: 区画ごとのカード・スイッチ・スライダー・ツールチップで整理。スマホ幅に対応。
 - 一括変換: 進み具合をサーバーに保存。別のページへ移っても進捗が出続け、停止しても続きから再開できる。
 
-[1.0.3]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-next-gen-images/compare/v1.0.2...main
-[1.0.2]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-next-gen-images/compare/v1.0.1...v1.0.2
-[1.0.1]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-next-gen-images/compare/v1.0.0...v1.0.1
-[1.0.0]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-next-gen-images/tree/v1.0.0
+[1.0.4]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-next-gen-images/compare/v1.0.3...main
+[1.0.3]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-next-gen-images/compare/v1.0.2...v1.0.3
+[1.0.2]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-next-gen-images/compare/v1.0.1...v1.0.2
+[1.0.1]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-next-gen-images/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/TsuyoshiKashiwazaki/wp-plugin-kashiwazaki-seo-next-gen-images/tree/v1.0.0

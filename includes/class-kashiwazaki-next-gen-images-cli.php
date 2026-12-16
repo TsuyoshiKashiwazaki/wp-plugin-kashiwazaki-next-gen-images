@@ -26,7 +26,7 @@ final class Kashiwazaki_Next_Gen_Images_CLI {
 	}
 
 	/**
-	 * Kashiwazaki Next-Gen Images のコマンド。
+	 * Kashiwazaki SEO Next-Gen Images のコマンド。
 	 *
 	 * ## OPTIONS
 	 *

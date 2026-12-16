@@ -182,7 +182,7 @@ final class Kashiwazaki_Next_Gen_Images_Queue {
 	 */
 	private static function log( $message ) {
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-			error_log( '[Kashiwazaki Next-Gen Images] ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			error_log( '[Kashiwazaki SEO Next-Gen Images] ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}
 	}
 }

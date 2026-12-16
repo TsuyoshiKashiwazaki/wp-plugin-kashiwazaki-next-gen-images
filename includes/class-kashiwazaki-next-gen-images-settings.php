@@ -1,6 +1,6 @@
 <?php
 /**
- * Kashiwazaki Next-Gen Images の設定の保存・取得・検証。
+ * Kashiwazaki SEO Next-Gen Images の設定の保存・取得・検証。
  *
  * @package Kashiwazaki_Next_Gen_Images
  */
