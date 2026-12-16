@@ -13,6 +13,16 @@ WordPress のメディアライブラリの画像（JPEG・PNG・GIF・WebP）�
 
 ## 動画で見る
 
+### JPEG・WebP・AVIF の画質と容量を比べる
+
+同じオムライスの写真を 1024 × 683 ピクセルで比べると、JPEG は 95.2 KB、WebP は 30.0 KB、AVIF は 16.2 KB でした。卵のふちを拡大して画質を見比べ、ブラウザが実際に読み込んだ形式と、写真 5 枚分の転送量を Chrome で確かめます。
+
+<a href="https://youtu.be/kzzcHVQOWcY"><img src="docs/images/youtube-comparison.jpg" alt="Kashiwazaki SEO Next-Gen Images で JPEG・WebP・AVIF を比較する実演を YouTube で見る（5分51秒）" width="640"></a>
+
+▶ [YouTubeで動画を見る（5分51秒）](https://youtu.be/kzzcHVQOWcY)
+
+### 画像を 1 枚ずつ変換する方法と一括変換
+
 開発者の柏崎剛が、WordPress の管理画面で画像を 1 枚ずつ変換する方法と、過去の記事の画像をまとめて変換する方法を実演します。
 
 <a href="https://youtu.be/TlFj3Jl_H-Y"><img src="docs/images/youtube-demo.jpg" alt="Kashiwazaki SEO Next-Gen Images の使い方を YouTube で見る（約4分）" width="640"></a>
